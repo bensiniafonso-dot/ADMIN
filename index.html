@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+
+<!--
+  Nhalabene — solution ERP transferts (NH Collection Lisboa Liberdade).
+  Auteur : Sigagomes Afonso.
+-->
+
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master Admin — NH Collection Lisboa Liberdade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<!-- ▸ CONFIGURER : remplacer par l'URL Apps Script déployée -->
+<script>const API_URL = 'https://script.google.com/macros/s/AKfycbxvkJFzutfJIZkC2tXdroFawnha_vqQ9ubB0wYM7rflxWNrMIIdxoPIHcU-QqNdQgLT4A/exec';</script>
+
+<style>
+/* ═══ RESET & VARIABLES ═══ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0F1117;--surface:#161B27;--card:#1C2333;--card2:#222840;
+  --border:#2A3347;--border2:#334060;
+  --text:#E2E8F0;--tm:#94A3B8;--ts:#64748B;--tl:#475569;
+  --navy:#0D2137;--navy3:#1B4F72;
+  --gold:#C9A84C;--gold-b:rgba(201,168,76,.25);--gold-s:rgba(201,168,76,.08);
+  --danger:#F87171;--danger-bg:rgba(248,113,113,.12);--danger-b:rgba(248,113,113,.3);
+  --success:#34D399;--success-bg:rgba(52,211,153,.12);--success-b:rgba(52,211,153,.3);
+  --warn:#FBBF24;--warn-bg:rgba(251,191,36,.12);--warn-b:rgba(251,191,36,.3);
+  --info:#60A5FA;--info-bg:rgba(96,165,250,.12);--info-b:rgba(96,165,250,.3);
+  --purple:#A78BFA;--purple-bg:rgba(167,139,250,.12);--purple-b:rgba(167,139,250,.3);
+  --r:6px;--r-lg:10px;--r-xl:14px;
+  --ease:.2s cubic-bezier(.4,0,.2,1);
+  --mono:'DM Mono',monospace;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ═══ LOGIN ═══ */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(201,168,76,.05),transparent 60%)}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:44px 38px;width:100%;max-width:420px;animation:fadeIn .4s ease;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-emblem{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--navy3));display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--gold-b);box-shadow:0 0 30px rgba(201,168,76,.1)}
+.login-emblem svg{width:24px;height:24px;fill:var(--gold)}
+.login-brand{font-size:18px;font-weight:700;color:var(--text);letter-spacing:.02em}
+.login-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(201,168,76,.1);border:1px solid var(--gold-b);border-radius:20px;padding:4px 14px;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;margin-top:8px}
+.login-divider{height:1px;background:var(--border);margin:22px 0}
+.login-title{font-size:12px;font-weight:600;color:var(--ts);text-align:center;margin-bottom:20px;letter-spacing:.05em;text-transform:uppercase}
+.f-group{margin-bottom:16px}
+.f-group label{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ts);margin-bottom:6px}
+.f-inp{width:100%;padding:11px 13px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);transition:var(--ease)}
+.f-inp:focus{outline:none;border-color:var(--gold-b);box-shadow:0 0 0 3px rgba(201,168,76,.08)}
+.login-err{background:var(--danger-bg);border:1px solid var(--danger-b);color:var(--danger);border-radius:var(--r);padding:9px 12px;font-size:12px;margin-bottom:14px;display:none}
+.login-err.show{display:block}
+.btn-login{width:100%;padding:13px;background:linear-gradient(135deg,var(--navy),var(--navy3));color:#fff;border:none;border-radius:var(--r-lg);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:opacity .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-login:hover{opacity:.85}
+.btn-login:disabled{opacity:.4;cursor:not-allowed}
+.btn-login .sp{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.btn-login.loading .sp{display:block}.btn-login.loading span{display:none}
+.login-footer{text-align:center;margin-top:18px;font-size:11px;color:var(--tl);line-height:1.7}
+
+/* ═══ LAYOUT APP ═══ */
+#app-screen{display:none;height:100vh;overflow:hidden}
+#app-screen.on{display:flex;flex-direction:column}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);height:52px;display:flex;align-items:center;padding:0 20px;gap:16px;flex-shrink:0}
+.topbar-brand{display:flex;align-items:center;gap:10px}
+.topbar-logo{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--navy3));display:flex;align-items:center;justify-content:center;border:1px solid var(--gold-b)}
+.topbar-logo svg{width:14px;height:14px;fill:var(--gold)}
+.topbar-title{font-size:14px;font-weight:700;color:var(--text)}
+.topbar-title em{color:var(--gold);font-style:normal}
+.topbar-pill{background:rgba(201,168,76,.12);border:1px solid var(--gold-b);border-radius:12px;padding:2px 10px;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.topbar-user{font-size:11px;color:var(--ts);display:flex;align-items:center;gap:6px}
+.topbar-dot{width:7px;height:7px;border-radius:50%;background:var(--success);flex-shrink:0;animation:pulse 2.5s ease infinite}
+.btn-topbar{padding:5px 12px;background:transparent;border:1px solid var(--border);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;color:var(--ts);cursor:pointer;transition:var(--ease)}
+.btn-topbar:hover{border-color:var(--border2);color:var(--text)}
+.btn-topbar.danger{border-color:var(--danger-b);color:var(--danger)}
+.btn-topbar.danger:hover{background:var(--danger);color:#fff}
+
+/* BODY = SIDEBAR + MAIN */
+.app-body{flex:1;display:flex;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:210px;background:var(--surface);border-right:1px solid var(--border);flex-shrink:0;overflow-y:auto;padding:12px 8px}
+.nav-section{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tl);padding:10px 10px 5px;margin-top:10px}
+.nav-section:first-child{margin-top:0}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r);cursor:pointer;color:var(--ts);font-size:12px;font-weight:500;transition:var(--ease);width:100%;border:none;background:transparent;text-align:left}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{background:var(--gold-s);color:var(--gold);border:1px solid var(--gold-b)}
+.nav-icon{font-size:14px;width:16px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--danger-bg);color:var(--danger);border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700}
+.nav-badge.green{background:var(--success-bg);color:var(--success)}
+.nav-badge.gold{background:var(--gold-s);color:var(--gold)}
+
+/* MAIN CONTENT */
+.main{flex:1;overflow-y:auto;padding:20px}
+.section{display:none}
+.section.active{display:block;animation:fadeIn .3s ease}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.section-title{font-size:16px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.section-title .ico{font-size:18px}
+.section-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
+.mini-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;cursor:pointer;transition:var(--ease)}
+.mini-stat:hover{border-color:var(--border2)}
+.mini-stat.active-filter{border-color:var(--gold);background:var(--gold-s)}
+.mini-stat-val{font-size:22px;font-weight:700;color:var(--text);line-height:1;font-variant-numeric:tabular-nums}
+.mini-stat-lbl{font-size:10px;color:var(--ts);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+
+/* TABLEAU */
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.tbl-toolbar{padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.tbl-search{flex:1;min-width:180px;padding:8px 11px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text)}
+.tbl-search:focus{outline:none;border-color:var(--gold-b)}
+.tbl-select{padding:7px 10px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text);min-width:120px}
+.tbl-select:focus{outline:none;border-color:var(--gold-b)}
+.tbl-scroll{overflow-x:auto;max-height:calc(100vh - 310px)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--card2);position:sticky;top:0;z-index:10}
+thead th{padding:9px 12px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ts);white-space:nowrap;border-bottom:1px solid var(--border)}
+thead th.th-sort{cursor:pointer;user-select:none}thead th.th-sort:hover{color:var(--text)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+tbody tr:hover{background:var(--card)}
+tbody tr:last-child{border-bottom:none}
+td{padding:9px 12px;font-size:12px;color:var(--tm);vertical-align:middle;white-space:nowrap}
+td.mono{font-family:var(--mono);font-size:11px;color:var(--info)}
+td.bold{font-weight:600;color:var(--text)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700;white-space:nowrap}
+.badge::before{content:'';width:4px;height:4px;border-radius:50%;flex-shrink:0}
+.b-pend{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-b)}.b-pend::before{background:var(--warn)}
+.b-conf{background:var(--success-bg);color:var(--success);border:1px solid var(--success-b)}.b-conf::before{background:var(--success)}
+.b-canc{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-b)}.b-canc::before{background:var(--danger)}
+.b-real{background:var(--info-bg);color:var(--info);border:1px solid var(--info-b)}.b-real::before{background:var(--info)}
+.b-actif{background:var(--success-bg);color:var(--success);border:1px solid var(--success-b)}.b-actif::before{background:var(--success)}
+.b-inactif{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-b)}.b-inactif::before{background:var(--danger)}
+.b-bloque{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-b)}.b-bloque::before{background:var(--danger)}
+.b-master{background:rgba(201,168,76,.15);color:var(--gold);border:1px solid var(--gold-b)}.b-master::before{background:var(--gold)}
+
+/* BOUTONS */
+.btn{padding:6px 12px;border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:var(--ease);border:1px solid;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn-prim{background:linear-gradient(135deg,var(--navy),var(--navy3));color:#fff;border-color:transparent}
+.btn-prim:hover{opacity:.85}
+.btn-gold{background:var(--gold-s);color:var(--gold);border-color:var(--gold-b)}
+.btn-gold:hover{background:var(--gold);color:#000}
+.btn-ghost{background:transparent;color:var(--ts);border-color:var(--border)}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-b)}
+.btn-danger:hover{background:var(--danger);color:#fff}
+.btn-success{background:var(--success-bg);color:var(--success);border-color:var(--success-b)}
+.btn-success:hover{background:var(--success);color:#000}
+.btn-warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-b)}
+.btn-warn:hover{background:var(--warn);color:#000}
+.btn-info{background:var(--info-bg);color:var(--info);border-color:var(--info-b)}
+.btn-info:hover{background:var(--info);color:#000}
+.btn-purple{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-b)}
+.btn-purple:hover{background:var(--purple);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-sm{padding:4px 8px;font-size:10px}
+.btn-lg{padding:10px 20px;font-size:13px}
+.sp-btn{width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.btn-loading .sp-btn{display:block!important}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid.cols3{grid-template-columns:1fr 1fr 1fr}
+.form-grid.cols1{grid-template-columns:1fr}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg.full{grid-column:1/-1}
+.fg label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ts)}
+.fg input,.fg select,.fg textarea{padding:9px 11px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);transition:var(--ease);width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--gold-b);box-shadow:0 0 0 3px rgba(201,168,76,.08)}
+.fg select option{background:var(--card);color:var(--text)}
+.fg textarea{resize:vertical;min-height:80px;line-height:1.6}
+.fg .hint{font-size:10px;color:var(--tl);font-weight:500;text-transform:none;letter-spacing:0;margin-top:2px}
+.sec-sep{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.04em;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* CARD */
+.c-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:14px}
+.c-card-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.c-card-title{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px}
+.c-card-title::before{content:'';width:2px;height:14px;background:var(--gold);border-radius:1px;flex-shrink:0}
+.c-card-body{padding:16px}
+
+/* LOGS */
+.log-list{font-family:var(--mono);font-size:11px;line-height:1.7;max-height:500px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 14px}
+.log-item{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.log-item:last-child{border-bottom:none}
+.log-date{color:var(--tl);white-space:nowrap}
+.log-action{color:var(--info);white-space:nowrap;font-weight:500}
+.log-user{color:var(--warn)}
+.log-details{color:var(--ts);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* PRICE TABLE */
+.price-row{display:grid;grid-template-columns:1fr 1fr auto auto auto;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border)}
+.price-row:last-child{border-bottom:none}
+.price-row:hover{background:var(--card)}
+
+/* TEMPLATE EDITOR */
+.tpl-toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tpl-editor{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px;font-family:var(--mono);font-size:12px;color:var(--text);width:100%;min-height:200px;resize:vertical;line-height:1.65}
+.tpl-editor:focus{outline:none;border-color:var(--gold-b)}
+.tpl-vars{background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;font-size:11px;color:var(--ts);margin-bottom:10px}
+.tpl-vars strong{color:var(--gold)}
+.tpl-var-tag{display:inline-block;background:var(--info-bg);color:var(--info);border:1px solid var(--info-b);border-radius:4px;padding:1px 6px;font-family:var(--mono);font-size:11px;cursor:pointer;margin:2px}
+.tpl-var-tag:hover{background:var(--info);color:#000}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:900;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex;animation:fadeIn .2s ease}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal.wide{max-width:740px}
+.modal.xl{max-width:900px}
+.modal-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:14px;font-weight:700;color:var(--text)}
+.modal-sub{font-size:11px;color:var(--ts);margin-top:2px}
+.modal-close{background:var(--card);border:1px solid var(--border);border-radius:5px;width:28px;height:28px;color:var(--ts);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:var(--ease);flex-shrink:0}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.modal-msg{padding:9px 12px;border-radius:var(--r);font-size:12px;margin-bottom:14px;display:none}
+.modal-msg.success{background:var(--success-bg);color:var(--success);border:1px solid var(--success-b)}
+.modal-msg.error{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-b)}
+.modal-msg.warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-b)}
+.modal-msg.show{display:block}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-left:3px solid var(--gold);padding:12px 18px;border-radius:var(--r-lg);font-size:12px;font-weight:500;z-index:9999;transform:translateX(120%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);max-width:320px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.toast.show{transform:translateX(0)}
+.toast.success{border-left-color:var(--success)}.toast.error{border-left-color:var(--danger)}.toast.warn{border-left-color:var(--warn)}.toast.info{border-left-color:var(--info)}
+
+/* LOADER */
+.loader{padding:40px;text-align:center}
+.loader-ring{width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px}
+.loader p{font-size:12px;color:var(--ts)}
+.empty{padding:40px;text-align:center;color:var(--ts)}
+.empty-icon{font-size:32px;margin-bottom:10px;opacity:.4}
+.empty-title{font-size:14px;font-weight:600;color:var(--tm);margin-bottom:4px}
+.empty-sub{font-size:12px}
+
+/* PRÓXIMAS TRANSFERÊNCIAS — timeline */
+.upcoming-header{display:flex;align-items:center;gap:12px;padding:16px 20px;background:linear-gradient(135deg,var(--purple-bg),var(--card));border-bottom:1px solid var(--purple-b);border-radius:var(--r-lg) var(--r-lg) 0 0}
+.upcoming-icon{font-size:28px}
+.upcoming-title{font-size:16px;font-weight:700;color:var(--purple)}
+.upcoming-sub{font-size:12px;color:var(--ts);margin-top:2px}
+.timeline{padding:16px}
+.timeline-day{margin-bottom:24px}
+.timeline-date{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--purple);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.timeline-date::after{content:'';flex:1;height:1px;background:var(--purple-b)}
+.timeline-cards{display:flex;flex-direction:column;gap:8px}
+.tl-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;display:flex;gap:14px;align-items:flex-start;transition:var(--ease);cursor:pointer}
+.tl-card:hover{border-color:var(--purple);box-shadow:0 0 0 2px var(--purple-b)}
+.tl-card.urgent{border-left:3px solid var(--danger)}
+.tl-card.today{border-left:3px solid var(--gold)}
+.tl-time{font-size:20px;font-weight:700;color:var(--text);min-width:52px;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.tl-time-lbl{font-size:9px;color:var(--ts);text-align:center;margin-top:2px}
+.tl-divider{width:1px;background:var(--border);align-self:stretch}
+.tl-body{flex:1;min-width:0}
+.tl-ref{font-family:var(--mono);font-size:11px;color:var(--info)}
+.tl-client{font-size:13px;font-weight:600;color:var(--text);margin:2px 0}
+.tl-route{font-size:11px;color:var(--ts);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-meta{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.tl-meta span{font-size:10px;color:var(--ts)}
+.tl-acts{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+
+/* PAGINATION */
+.pagination{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border)}
+.page-info{font-size:11px;color:var(--ts)}
+.page-btns{display:flex;gap:3px}
+.page-btn{padding:4px 10px;background:var(--card);border:1px solid var(--border);border-radius:5px;font-size:11px;font-family:'DM Sans',sans-serif;color:var(--ts);cursor:pointer;transition:var(--ease)}
+.page-btn:hover{border-color:var(--border2);color:var(--text)}
+.page-btn.active{background:var(--gold-s);color:var(--gold);border-color:var(--gold-b)}
+.page-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* TOGGLE SWITCH */
+.toggle-wrap{display:flex;align-items:center;gap:10px}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:var(--border2);border-radius:11px;cursor:pointer;transition:.3s}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked + .toggle-slider{background:var(--success)}
+.toggle input:checked + .toggle-slider::before{transform:translateX(18px)}
+.toggle input:disabled + .toggle-slider{opacity:.5;cursor:not-allowed}
+.toggle-label{font-size:12px;font-weight:500;color:var(--tm)}
+
+/* PERMISSIONS TABLE */
+.perm-table table{min-width:700px}
+.perm-table td{padding:8px 12px}
+.perm-check{width:18px;height:18px;accent-color:var(--gold);cursor:pointer}
+.perm-check:disabled{opacity:.4;cursor:not-allowed}
+.blocked-row{background:rgba(248,113,113,.04)!important}
+.blocked-row td{opacity:.7}
+
+/* SERVICE CARDS */
+.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.service-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;transition:var(--ease)}
+.service-card:hover{border-color:var(--border2)}
+.service-card.active{border-color:var(--success-b);background:var(--success-bg)}
+.service-card.inactive{border-color:var(--border);opacity:.8}
+.service-card.critical-off{border-color:var(--danger-b);background:var(--danger-bg)}
+.service-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.service-card-ico{font-size:22px}
+.service-card-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.service-card-desc{font-size:11px;color:var(--ts);line-height:1.5}
+.service-status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.service-status-dot.on{background:var(--success);animation:pulse 2.5s ease infinite}
+.service-status-dot.off{background:var(--ts)}
+
+/* EXPORT CARDS */
+.export-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.export-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;transition:var(--ease)}
+.export-card:hover{border-color:var(--border2)}
+.export-card-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.export-card-ico{width:42px;height:42px;border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.export-ico-pdf{background:rgba(248,113,113,.12);border:1px solid var(--danger-b)}
+.export-ico-excel{background:rgba(52,211,153,.12);border:1px solid var(--success-b)}
+.export-ico-json{background:var(--info-bg);border:1px solid var(--info-b)}
+.export-ico-stats{background:var(--purple-bg);border:1px solid var(--purple-b)}
+.export-card-title{font-size:14px;font-weight:700;color:var(--text)}
+.export-card-desc{font-size:11px;color:var(--ts);margin-top:2px}
+.export-card-options{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.export-option-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tm)}
+.export-option-row label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.export-option-row input[type=checkbox]{accent-color:var(--gold);width:14px;height:14px}
+.export-option-row input[type=date],.export-option-row select{padding:5px 8px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:11px;color:var(--text)}
+
+/* INFO BANNER */
+.info-banner{border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 16px;display:flex;align-items:flex-start;gap:12px;margin-bottom:18px;font-size:12px;line-height:1.6}
+.info-banner.gold{background:var(--gold-s);border-color:var(--gold-b);color:var(--gold)}
+.info-banner.info{background:var(--info-bg);border-color:var(--info-b);color:var(--info)}
+.info-banner.danger{background:var(--danger-bg);border-color:var(--danger-b);color:var(--danger)}
+.info-banner.success{background:var(--success-bg);border-color:var(--success-b);color:var(--success)}
+.res-detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 16px;margin-bottom:8px}
+.res-detail-item{font-size:12px}
+.res-detail-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ts);margin-bottom:3px}
+.res-detail-val{font-weight:500;color:var(--text);word-break:break-word}
+.res-detail-item.full{grid-column:1/-1}
+.row-acts{display:flex;gap:3px;flex-wrap:wrap}
+.hist-list{display:flex;flex-direction:column;gap:10px}
+.hist-item{display:flex;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);font-size:12px}
+.hist-item .hist-date{font-size:10px;color:var(--ts)}
+.hist-item .hist-action{font-weight:700;margin:2px 0}
+.hist-old{text-decoration:line-through;color:var(--ts)}
+.hist-new{color:var(--success);font-weight:600}
+
+/* OVERVIEW STATS EXTENDED */
+.overview-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sys-info-row{display:flex;flex-direction:column;gap:6px}
+.sys-info-item{display:flex;align-items:center;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid var(--border)}
+.sys-info-item:last-child{border-bottom:none}
+.sys-info-key{color:var(--ts);font-size:11px;font-weight:600;letter-spacing:.05em;width:110px;flex-shrink:0}
+.sys-info-val{color:var(--tm);font-family:var(--mono);font-size:11px}
+
+/* IMPORT/EXPORT */
+.import-zone{border:2px dashed var(--border);border-radius:var(--r-lg);padding:30px;text-align:center;cursor:pointer;transition:var(--ease)}
+.import-zone:hover{border-color:var(--gold-b);background:var(--gold-s)}
+
+/* API DEMO INDICATOR */
+.demo-bar{background:rgba(251,191,36,.08);border-bottom:1px solid var(--warn-b);padding:4px 20px;font-size:10px;font-weight:700;color:var(--warn);letter-spacing:.08em;text-transform:uppercase;text-align:center;flex-shrink:0}
+.demo-bar.hidden{display:none}
+
+@media(max-width:900px){.service-grid{grid-template-columns:1fr 1fr}.export-grid{grid-template-columns:1fr}}
+@media(max-width:768px){.sidebar{width:180px}.stats-row{grid-template-columns:repeat(3,1fr)}.form-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.sidebar{display:none}.stats-row{grid-template-columns:repeat(2,1fr)}.service-grid{grid-template-columns:1fr}}
+</style>
+<meta name="theme-color" content="#161B27">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NH Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-emblem">
+        <svg viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11.25C17.25 23.15 21 18.25 21 13V7L12 2z"/></svg>
+      </div>
+      <div class="login-brand">NH Collection Lisboa Liberdade</div>
+      <div class="login-badge">👑 Compte Master</div>
+    </div>
+    <div class="login-divider"></div>
+    <div class="login-title">🔐 Accès Administrateur Principal</div>
+    <div class="login-err" id="login-err"></div>
+    <div class="f-group">
+      <label>Identifiant</label>
+      <input type="text" class="f-inp" id="admin-id" placeholder="MASTER_ADMIN" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="f-group">
+      <label>Mot de Passe</label>
+      <input type="password" class="f-inp" id="admin-pass" placeholder="••••••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" id="login-btn" onclick="doLogin()">
+      <div class="sp"></div><span>Accéder</span>
+    </button>
+    <div class="login-footer">Accès restreint — Administration système uniquement<br>Solution Nhalabene</div>
+  </div>
+</div>
+
+<!-- ═══ APPLICATION ═══ -->
+<div id="app-screen">
+
+  <!-- DEMO BAR -->
+  <div class="demo-bar hidden" id="demo-bar">⚠️ MODE DÉMO — Connecter l'API Apps Script dans API_URL pour activer la persistance</div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo"><svg viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11.25C17.25 23.15 21 18.25 21 13V7L12 2z"/></svg></div>
+      <div class="topbar-title">NH Liberdade · <em>Master</em></div>
+      <div class="topbar-pill">👑 ADMIN</div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-user"><span class="topbar-dot"></span><span id="admin-nom">Admin</span></div>
+      <span style="font-size:11px;color:var(--tl);font-family:var(--mono)" id="sys-clock">—</span>
+      <button class="btn-topbar" onclick="doRefresh()">↻ Actualiser</button>
+      <button class="btn-topbar danger" onclick="doLogout()">⎋ Déconnexion</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <div class="nav-section">Dashboard</div>
+      <button class="nav-item active" id="nav-overview" onclick="showSection('overview')"><span class="nav-icon">📊</span> Vue d'ensemble</button>
+
+      <div class="nav-section">Base de données</div>
+      <button class="nav-item" id="nav-reservas" onclick="showSection('reservas')"><span class="nav-icon">📋</span> Réservations<span class="nav-badge" id="nb-pend">0</span></button>
+      <button class="nav-item" id="nav-upcoming" onclick="showSection('upcoming')"><span class="nav-icon">🗓</span> Próximas Transferências<span class="nav-badge gold" id="nb-upcoming" style="display:none">0</span></button>
+      <button class="nav-item" id="nav-nova-reserva" onclick="showSection('nova-reserva')"><span class="nav-icon">➕</span> Nova reserva</button>
+      <button class="nav-item" id="nav-agencias" onclick="showSection('agencias')"><span class="nav-icon">🏢</span> Agences</button>
+      <button class="nav-item" id="nav-prices" onclick="showSection('prices')"><span class="nav-icon">💰</span> Prix</button>
+
+      <div class="nav-section">Contrôle Accès</div>
+      <button class="nav-item" id="nav-permissions" onclick="showSection('permissions')"><span class="nav-icon">🔐</span> Permissions<span class="nav-badge gold" id="nb-bloque" style="display:none">!</span></button>
+      <button class="nav-item" id="nav-services" onclick="showSection('services')"><span class="nav-icon">⚙️</span> Services</button>
+
+      <div class="nav-section">Configuration</div>
+      <button class="nav-item" id="nav-templates" onclick="showSection('templates')"><span class="nav-icon">✉️</span> Email Templates</button>
+
+      <div class="nav-section">Exports</div>
+      <button class="nav-item" id="nav-exports" onclick="showSection('exports')"><span class="nav-icon">📥</span> Export PDF / Excel</button>
+
+      <div class="nav-section">Système</div>
+      <button class="nav-item" id="nav-logs" onclick="showSection('logs')"><span class="nav-icon">📁</span> Logs Système</button>
+      <button class="nav-item" id="nav-backup" onclick="showSection('backup')"><span class="nav-icon">💾</span> Backup / Import</button>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- ══ OVERVIEW ══ -->
+      <div class="section active" id="section-overview">
+        <div class="section-header">
+          <div class="section-title"><span class="ico">📊</span> Vue d'ensemble</div>
+          <div class="section-actions">
+            <button class="btn btn-ghost btn-sm" onclick="loadOverview()">↻ Actualiser</button>
+          </div>
+        </div>
+
+        <div class="stats-row" id="ov-stats">
+          <div class="mini-stat" onclick="showSection('reservas')"><div class="mini-stat-val" id="ov-total">—</div><div class="mini-stat-lbl">Total</div></div>
+          <div class="mini-stat" onclick="filterResBy('pendente')"><div class="mini-stat-val" id="ov-pend" style="color:var(--warn)">—</div><div class="mini-stat-lbl">Pendentes</div></div>
+          <div class="mini-stat" onclick="filterResBy('confirmado')"><div class="mini-stat-val" id="ov-conf" style="color:var(--success)">—</div><div class="mini-stat-lbl">Confirmadas</div></div>
+          <div class="mini-stat" onclick="filterResBy('cancelado')"><div class="mini-stat-val" id="ov-canc" style="color:var(--danger)">—</div><div class="mini-stat-lbl">Canceladas</div></div>
+          <div class="mini-stat" onclick="filterResBy('realizado')"><div class="mini-stat-val" id="ov-real" style="color:var(--info)">—</div><div class="mini-stat-lbl">Realizadas</div></div>
+          <div class="mini-stat" onclick="filterResBy('upcoming')"><div class="mini-stat-val" id="ov-upcoming" style="color:var(--purple)">—</div><div class="mini-stat-lbl">A Realizar</div></div>
+        </div>
+
+        <div class="overview-row">
+          <div>
+            <div class="c-card">
+              <div class="c-card-header"><div class="c-card-title">⚡ Actions rapides</div></div>
+              <div class="c-card-body" style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn btn-gold" onclick="showSection('reservas')">📋 Toutes les réservations</button>
+                <button class="btn btn-purple" onclick="showSection('upcoming')">🗓 Próximas Transferências</button>
+                <button class="btn btn-gold" onclick="showSection('nova-reserva')">➕ Nova reserva (complète)</button>
+                <button class="btn btn-ghost" onclick="showSection('permissions')">🔐 Gérer les permissions</button>
+                <button class="btn btn-ghost" onclick="showSection('services')">⚙️ État des services</button>
+                <button class="btn btn-ghost" onclick="showSection('exports')">📥 Exports PDF / Excel</button>
+                <button class="btn btn-ghost" onclick="showSection('agencias')">🏢 Gérer les agences</button>
+                <button class="btn btn-ghost" onclick="showSection('prices')">💰 Modifier les prix</button>
+                <button class="btn btn-ghost" onclick="showSection('logs')">📁 Consulter les logs</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="c-card">
+              <div class="c-card-header"><div class="c-card-title">ℹ️ Informations Système</div></div>
+              <div class="c-card-body">
+                <div class="sys-info-row">
+                  <div class="sys-info-item"><span class="sys-info-key">🔗 API URL</span><span class="sys-info-val" id="sys-api">—</span></div>
+                  <div class="sys-info-item"><span class="sys-info-key">🕐 Session</span><span class="sys-info-val" style="color:var(--success)">Active</span></div>
+                  <div class="sys-info-item"><span class="sys-info-key">🏷️ Version</span><span class="sys-info-val">Master v1.0</span></div>
+                  <div class="sys-info-item"><span class="sys-info-key">👤 Compte</span><span class="sys-info-val" id="ov-user">—</span></div>
+                  <div class="sys-info-item"><span class="sys-info-key">🔒 Bloqués</span><span class="sys-info-val" id="ov-bloque" style="color:var(--danger)">—</span></div>
+                  <div class="sys-info-item"><span class="sys-info-key">⚙️ Services</span><span class="sys-info-val" id="ov-services">—</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ RÉSERVATIONS ══ -->
+      <div class="section" id="section-reservas">
+        <div class="section-header">
+          <div class="section-title"><span class="ico">📋</span> Réservations — Contrôle complet</div>
+          <div class="section-actions">
+            <button class="btn btn-ghost btn-sm" onclick="exportResCSV()">⬇ CSV</button>
+            <button class="btn btn-info btn-sm" onclick="quickExportResPDF()">⬇ PDF</button>
+            <button class="btn btn-gold btn-sm" onclick="loadReservas()">↻ Recharger</button>
+          </div>
+        </div>
+        <div class="info-banner gold" style="margin-bottom:12px">
+          <span>👑</span>
+          <span>Accès <strong>Plan B Admin</strong> : édition complète, changement d'agence, annulation — <strong>sans limite de date</strong> (y compris transfers passés). Le staff ERP est limité à la clôture (réalisé / payé) après la date du transfer.</span>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-toolbar">
+            <input type="text" class="tbl-search" id="res-search" placeholder="🔍 ID, client, email, OTA..." oninput="renderReservas()">
+            <select class="tbl-select" id="res-filter-statut" onchange="renderReservas()">
+              <option value="">Tous statuts</option>
+              <option value="pendente">⏳ Pendente</option>
+              <option value="confirmado">✅ Confirmado</option>
+              <option value="cancelado">❌ Cancelado</option>
+              <option value="realizado">🏁 Realizado</option>
+            </select>
+            <select class="tbl-select" id="res-per-page" onchange="S.resPerPage=+this.value;S.resPage=1;renderReservas()" style="min-width:80px">
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('res-search').value='';document.getElementById('res-filter-statut').value='';renderReservas()">✕</button>
+          </div>
+          <div class="tbl-scroll" id="res-table-wrap">
+            <div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>
+          </div>
+          <div class="pagination" id="res-pagination" style="display:none">
+            <div class="page-info" id="res-page-info"></div>
+            <div class="page-btns" id="res-page-btns"></div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- PROXIMAS TRANSFERENCIAS -->
+      <div class="section" id="section-upcoming">
+        <div class="section-header">
+          <div class="section-title"><span class="ico">🗓</span> Próximas Transferências</div>
+          <div class="section-actions">
+            <button class="btn btn-gold btn-sm" onclick="loadUpcomingSection(true)">↻ Recharger</button>
+          </div>
+        </div>
+        <div class="c-card">
+          <div class="upcoming-header">
+            <div class="upcoming-icon">🗓</div>
+            <div>
+              <div class="upcoming-title">Próximas Transferências</div>
+              <div class="upcoming-sub">Transfers futuros não realizados — por ordem cronológica</div>
+            </div>
+          </div>
+          <div class="timeline" id="admin-timeline-wrap">
+            <div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>
+          </div>
+        </div>
+      </div>
+      <!-- ══ NOVA RESERVA (Plan B — indépendant du staff ERP) ══ -->
+      <div class="section" id="section-nova-reserva">
+        <div class="section-header">
+          <div class="section-title"><span class="ico">➕</span> Nova reserva (Master Admin)</div>
+          <div class="section-actions">
+            <button class="btn btn-ghost btn-sm" onclick="admResetCreateForm()">🗑 Vider</button>
+          </div>
+        </div>
+        <div class="info-banner info" style="margin-bottom:16px">
+          <span>ℹ️</span>
+          <span>Ce formulaire est <strong>indépendant</strong> du portail staff : même complétude (client, trajet, agence, prix…), enregistrement via l’API avec votre session Plan B (<code style="font-size:10px;opacity:.85">CREE_PAR = PLANB_ADMIN</code>). Le staff continue d’utiliser son onglet dédié sans conflit.</span>
+        </div>
+        <div class="c-card">
+          <div class="c-card-body" style="padding-top:20px">
+            <div class="modal-msg" id="adm-create-msg"></div>
+            <div class="sec-sep">👤 Client</div>
+            <div class="form-grid" style="margin-bottom:14px">
+              <div class="fg"><label>Nom complet *</label><input type="text" id="adm-cr-nom" autocomplete="name"></div>
+              <div class="fg"><label>Email *</label><input type="email" id="adm-cr-email" autocomplete="email"></div>
+              <div class="fg"><label>Téléphone *</label><input type="tel" id="adm-cr-tel" placeholder="+351 9XX…" autocomplete="tel"></div>
+              <div class="fg"><label>N° OTA</label><input type="text" id="adm-cr-ota" placeholder="BKG-88392…"><div class="hint">Booking, Expedia…</div></div>
+              <div class="fg"><label>Personnes *</label><select id="adm-cr-pax" onchange="admAutoPrix()"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9+</option></select></div>
+              <div class="fg"><label>Bagages</label><select id="adm-cr-malas"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6+</option></select></div>
+              <div class="fg"><label>Langue email</label>
+                <select id="adm-cr-lang">
+                  <option value="pt" selected>🇵🇹 Português</option><option value="en">🇬🇧 English</option>
+                  <option value="fr">🇫🇷 Français</option><option value="es">🇪🇸 Español</option>
+                  <option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option>
+                </select>
+              </div>
+            </div>
+            <div class="sec-sep">🚗 Transfer</div>
+            <div class="form-grid" style="margin-bottom:14px">
+              <div class="fg"><label>Type</label>
+                <select id="adm-cr-orig" onchange="admOnOrigChange()">
+                  <option value="airport">✈️ Aéroport → Hôtel (IN)</option>
+                  <option value="hotel">🏨 Hôtel → Aéroport (OUT)</option>
+                  <option value="highspeed">🚄 Alta velocidade → Hôtel</option>
+                  <option value="train">🚂 Train → Hôtel</option>
+                  <option value="bus">🚌 Bus / terminal → Hôtel</option>
+                </select>
+              </div>
+              <div class="fg"><label>Départ</label><select id="adm-cr-depart" onchange="admAutoPrix()">
+                <option value="Lisbon Airport">✈️ Lisbon Airport</option>
+                <option value="NH Collection Lisboa Liberdade">🏨 NH Collection Lisboa Liberdade</option>
+                <option value="Gare do Oriente">🚄 Gare do Oriente</option>
+                <option value="Santa Apolónia">🚂 Santa Apolónia</option>
+                <option value="Rossio">🚃 Rossio</option>
+                <option value="Entrecampos">🚉 Entrecampos</option>
+                <option value="Cais do Sodré">⛴️ Cais do Sodré</option>
+                <option value="Sete Rios Terminal">🚌 Sete Rios</option>
+              </select></div>
+              <div class="fg"><label>Destination</label><select id="adm-cr-dest" onchange="admAutoPrix()">
+                <option value="NH Collection Lisboa Liberdade">🏨 NH Collection Lisboa Liberdade</option>
+                <option value="Lisbon Airport">✈️ Lisbon Airport</option>
+                <option value="Gare do Oriente">🚄 Gare do Oriente</option>
+                <option value="Santa Apolónia">🚂 Santa Apolónia</option>
+                <option value="Rossio">🚃 Rossio</option>
+                <option value="Entrecampos">🚉 Entrecampos</option>
+                <option value="Cais do Sodré">⛴️ Cais do Sodré</option>
+                <option value="Cascais">🌊 Cascais</option>
+                <option value="Sintra">🏰 Sintra</option>
+                <option value="Estoril">🎰 Estoril</option>
+                <option value="Setúbal">⚓ Setúbal</option>
+                <option value="Belém">📍 Belém</option>
+              </select></div>
+              <div class="fg"><label>Adresse départ <span style="font-size:9px;color:var(--ts)">(opt.)</span></label><input type="text" id="adm-cr-addr-dep" placeholder="Rua, nº…"></div>
+              <div class="fg"><label>Adresse destination <span style="font-size:9px;color:var(--ts)">(opt.)</span></label><input type="text" id="adm-cr-addr-dest" placeholder="Rua, nº…"></div>
+              <div class="fg"><label>Date</label><input type="date" id="adm-cr-date"></div>
+              <div class="fg"><label>Heure (24h)</label><input type="time" id="adm-cr-heure"></div>
+              <div class="fg"><label>N° vol <span style="font-size:9px;color:var(--ts)">(opt.)</span></label><input type="text" id="adm-cr-vol" placeholder="TP234…"></div>
+              <div class="fg"><label>N° transport <span style="font-size:9px;color:var(--ts)">(opt.)</span></label><input type="text" id="adm-cr-transport" placeholder="IC712…"><div class="hint">Train, bus, ferry</div></div>
+              <div class="fg"><label>N° chambre</label><input type="text" id="adm-cr-room" placeholder="205…"></div>
+            </div>
+            <div class="sec-sep">⚙️ Gestion</div>
+            <div class="form-grid" style="margin-bottom:18px">
+              <div class="fg"><label>Statut initial</label><select id="adm-cr-statut"><option value="pendente">⏳ Pendente</option><option value="confirmado">✅ Confirmado</option></select></div>
+              <div class="fg"><label>Agence</label><select id="adm-cr-ag"><option value="">— Non attribuée —</option></select></div>
+              <div class="fg"><label>Prix final (€)</label><input type="number" id="adm-cr-prix" min="0" step="0.01" placeholder="35.00"><div class="hint" id="adm-cr-prix-hint"></div></div>
+              <div class="fg"><label>Paiement</label><select id="adm-cr-paiement"><option value="non_payé">Non payé</option><option value="payé">Payé</option></select></div>
+              <div class="fg full"><label>Commentaires</label><textarea id="adm-cr-com" placeholder="Informations supplémentaires…"></textarea></div>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <button type="button" class="btn btn-gold btn-lg" onclick="admDoCreateReserva()">✅ Créer la réservation</button>
+              <button type="button" class="btn btn-ghost" onclick="admResetCreateForm()">🗑 Vider</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="showSection('reservas')">📋 Voir la liste</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ AGENCES ══ -->
+      <div class="section" id="section-agencias">
+        <div class="section-header">
+          <div class="section-title"><span class="ico">🏢</span> Gestion des Agences</div>
+          <div class="section-actions">
+            <button class="btn btn-gold btn-sm" onclick="openAgenceModal(null)">+ Nouvelle agence</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadAgencias()">↻</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-scroll" id="ag-table-wrap">
+            <div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PRIX ══ -->
+      <div class="section" id="section-prices">
+        <div class="info-banner info" style="margin-bottom:12px">
+          <span>ℹ️</span>
+          <span>Les tarifs enregistrés ici vont dans la feuille <strong>PRICES</strong>. Prix auto : départ + destination + personnes ; sinon prix vide (manuel).</span>
+        </div>
+        <div class="section-header">
+          <div class="section-title"><span class="ico">💰</span> Tableau des Prix</div>
+          <div class="section-actions">
+            <button class="btn btn-gold btn-sm" onclick="openPriceModal()">+ Ajouter</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadPrices()">↻</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-scroll" id="pr-table-wrap">
+            <div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PERMISSIONS ══ -->
+      <div class="section" id="section-permissions">
+        <div class="section-header">
+          <div class="section-title"><span class="ico">🔐</span> Permissions & Accès</div>
+          <div class="section-actions">
+            <button class="btn btn-danger btn-sm" onclick="blockAllLogins()">🚫 Bloquer tout</button>
+            <button class="btn btn-success btn-sm" onclick="unblockAllLogins()">✅ Débloquer tout</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadPermissions()">↻</button>
+          </div>
+        </div>
+
+        <div class="info-banner gold">
+          <span>👑</span>
+          <span>Seul le compte Master peut modifier les permissions. Les modifications sont appliquées immédiatement et enregistrées dans les logs.</span>
+        </div>
+
+        <div class="tbl-wrap perm-table">
+          <div class="tbl-toolbar" style="gap:16px">
+            <span style="font-size:11px;color:var(--ts)">Permissions par agence :</span>
+            <span style="font-size:11px;color:var(--ts)">🟢 Actif &nbsp;·&nbsp; 🔴 Bloqué &nbsp;·&nbsp; ☑ Permission accordée &nbsp;·&nbsp; ☐ Permission refusée</span>
+          </div>
+          <div class="tbl-scroll" id="perm-table-wrap">
+            <div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>
+          </div>
+          <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end">
+            <button class="btn btn-gold" onclick="saveAllPermissions()">💾 Sauvegarder toutes les permissions</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SERVICES ══ -->
+      <div class="section" id="section-services">
+        <div class="section-header">
+          <div class="section-title"><span class="ico">⚙️</span> Gestion des Services</div>
+          <div class="section-actions">
+            <button class="btn btn-ghost btn-sm" onclick="loadServices()">↻ Actualiser</button>
+          </div>
+        </div>
+
+        <div class="info-banner info">
+          <span>ℹ️</span>
+          <span>Activez ou désactivez les services système. Chaque modification est immédiate et journalisée. <strong>Attention :</strong> désactiver le portal agences bloque immédiatement tous les accès agents.</span>
+        </div>
+
+        <div class="service-grid" id="services-grid">
+          <div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>
+        </div>
+
+        <div class="c-card">
+          <div class="c-card-header"><div class="c-card-title">🕐 Historique des changements</div></div>
+          <div class="c-card-body">
+            <div id="services-log" style="font-size:12px;color:var(--ts)">Aucun changement dans cette session.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ EMAIL TEMPLATES ══ -->
+      <div class="section" id="section-templates">
+        <div class="section-header">
+          <div class="section-title"><span class="ico">✉️</span> Templates Email</div>
+          <div class="section-actions">
+            <button class="btn btn-gold btn-sm" onclick="saveTpl()">💾 Sauvegarder</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadTemplates()">↻</button>
+          </div>
+        </div>
+        <div class="tpl-vars">
+          <strong>Variables :</strong>
+          <span class="tpl-var-tag" onclick="insertVar('{ID}')">ID</span>
+          <span class="tpl-var-tag" onclick="insertVar('{NOM}')">NOM</span>
+          <span class="tpl-var-tag" onclick="insertVar('{DATE}')">DATE</span>
+          <span class="tpl-var-tag" onclick="insertVar('{HEURE}')">HEURE</span>
+          <span class="tpl-var-tag" onclick="insertVar('{DE}')">DE</span>
+          <span class="tpl-var-tag" onclick="insertVar('{POUR}')">POUR</span>
+          <span class="tpl-var-tag" onclick="insertVar('{PRIX}')">PRIX</span>
+          <span class="tpl-var-tag" onclick="insertVar('{PAX}')">PAX</span>
+          <span class="tpl-var-tag" onclick="insertVar('{VOL}')">VOL</span>
+        </div>
+        <div class="tpl-toolbar">
+          <select class="tbl-select" id="tpl-lang-sel" onchange="loadTplEditor()">
+            <option value="PT">🇵🇹 Português</option>
+            <option value="EN">🇬🇧 English</option>
+            <option value="FR">🇫🇷 Français</option>
+            <option value="ES">🇪🇸 Español</option>
+          </select>
+        </div>
+        <div class="form-grid cols1">
+          <div class="fg"><label>Sujet</label><input type="text" id="tpl-sujet" placeholder="Confirmação do seu transfer — {ID}"></div>
+          <div class="fg"><label>Corps du message (HTML)</label><textarea class="tpl-editor" id="tpl-body"></textarea></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn btn-gold" onclick="saveTpl()">💾 Sauvegarder</button>
+          <button class="btn btn-ghost" onclick="previewTpl()">👁 Prévisualiser</button>
+        </div>
+      </div>
+
+      <!-- ══ EXPORTS ══ -->
+      <div class="section" id="section-exports">
+        <div class="section-header">
+          <div class="section-title"><span class="ico">📥</span> Export PDF & Excel</div>
+        </div>
+
+        <div class="export-grid">
+
+          <!-- PDF -->
+          <div class="export-card">
+            <div class="export-card-header">
+              <div class="export-card-ico export-ico-pdf">📄</div>
+              <div>
+                <div class="export-card-title">Rapport PDF</div>
+                <div class="export-card-desc">Rapport complet des réservations</div>
+              </div>
+            </div>
+            <div class="export-card-options">
+              <div class="export-option-row">
+                <label><input type="checkbox" id="pdf-opt-date" checked> Filtrer par date</label>
+              </div>
+              <div class="export-option-row" id="pdf-date-range" style="gap:6px">
+                <span style="font-size:11px;color:var(--ts)">Du</span>
+                <input type="date" id="pdf-date-from">
+                <span style="font-size:11px;color:var(--ts)">au</span>
+                <input type="date" id="pdf-date-to">
+              </div>
+              <div class="export-option-row">
+                <label><input type="checkbox" id="pdf-opt-statut"> Filtrer par statut</label>
+                <select id="pdf-statut" style="padding:4px 8px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);font-size:11px;color:var(--text)">
+                  <option value="">Tous</option>
+                  <option value="pendente">Pendente</option>
+                  <option value="confirmado">Confirmado</option>
+                  <option value="cancelado">Cancelado</option>
+                  <option value="realizado">Realizado</option>
+                </select>
+              </div>
+              <div class="export-option-row">
+                <label><input type="checkbox" id="pdf-opt-header" checked> Inclure en-tête hôtel</label>
+              </div>
+              <div class="export-option-row">
+                <label><input type="checkbox" id="pdf-opt-stats" checked> Inclure statistiques</label>
+              </div>
+            </div>
+            <button class="btn btn-danger btn-lg" style="width:100%" onclick="exportPDF()">📄 Générer PDF</button>
+          </div>
+
+          <!-- EXCEL -->
+          <div class="export-card">
+            <div class="export-card-header">
+              <div class="export-card-ico export-ico-excel">📊</div>
+              <div>
+                <div class="export-card-title">Classeur Excel</div>
+                <div class="export-card-desc">Export multi-feuilles complet</div>
+              </div>
+            </div>
+            <div class="export-card-options">
+              <div class="export-option-row"><label><input type="checkbox" id="xl-res" checked> Réservations</label></div>
+              <div class="export-option-row"><label><input type="checkbox" id="xl-ag" checked> Agences & Accès</label></div>
+              <div class="export-option-row"><label><input type="checkbox" id="xl-pr" checked> Tableau des Prix</label></div>
+              <div class="export-option-row"><label><input type="checkbox" id="xl-stats" checked> Statistiques</label></div>
+              <div class="export-option-row"><label><input type="checkbox" id="xl-logs"> Logs Système</label></div>
+            </div>
+            <button class="btn btn-success btn-lg" style="width:100%" onclick="exportExcel()">📊 Télécharger Excel</button>
+          </div>
+
+          <!-- JSON BACKUP -->
+          <div class="export-card">
+            <div class="export-card-header">
+              <div class="export-card-ico export-ico-json">🗄</div>
+              <div>
+                <div class="export-card-title">Backup JSON</div>
+                <div class="export-card-desc">Sauvegarde complète de la base</div>
+              </div>
+            </div>
+            <div class="export-card-options">
+              <div class="export-option-row" style="font-size:12px;color:var(--ts)">Exporte toutes les feuilles Google Sheets dans un seul fichier JSON structuré. Utilisable pour restauration ou migration.</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto">
+              <button class="btn btn-info btn-lg" style="width:100%" onclick="doExportBase()">⬇ Télécharger JSON</button>
+              <button class="btn btn-ghost" style="width:100%" onclick="exportResCSV()">⬇ Export CSV Réservations</button>
+            </div>
+          </div>
+
+          <!-- RAPPORT MENSUEL -->
+          <div class="export-card">
+            <div class="export-card-header">
+              <div class="export-card-ico export-ico-stats">📈</div>
+              <div>
+                <div class="export-card-title">Rapport Mensuel</div>
+                <div class="export-card-desc">Synthèse statistique PDF</div>
+              </div>
+            </div>
+            <div class="export-card-options">
+              <div class="export-option-row">
+                <span style="font-size:11px;color:var(--ts)">Mois</span>
+                <input type="month" id="report-month" style="padding:5px 8px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);font-size:11px;color:var(--text)">
+              </div>
+              <div class="export-option-row"><label><input type="checkbox" id="rm-by-agency" checked> Par agence</label></div>
+              <div class="export-option-row"><label><input type="checkbox" id="rm-revenue" checked> Chiffre d'affaires</label></div>
+              <div class="export-option-row"><label><input type="checkbox" id="rm-top" checked> Top destinations</label></div>
+            </div>
+            <button class="btn btn-purple btn-lg" style="width:100%" onclick="exportMonthlyReport()">📈 Rapport Mensuel PDF</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ══ LOGS ══ -->
+      <div class="section" id="section-logs">
+        <div class="section-header">
+          <div class="section-title"><span class="ico">📁</span> Logs Système</div>
+          <div class="section-actions">
+            <input type="text" class="tbl-search" id="log-search" placeholder="🔍 Filtrer..." oninput="renderLogs()" style="width:200px">
+            <select class="tbl-select" id="log-filter" onchange="renderLogs()" style="min-width:130px">
+              <option value="">Toutes actions</option>
+              <option value="CONNEXION">Connexions</option>
+              <option value="RESERVATION">Réservations</option>
+              <option value="AGENCE">Agences</option>
+              <option value="PERMISSION">Permissions</option>
+              <option value="SERVICE">Services</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="loadLogs()">↻</button>
+            <button class="btn btn-info btn-sm" onclick="exportLogsPDF()">📄 PDF</button>
+            <button class="btn btn-danger btn-sm" onclick="clearLogsConfirm()">🗑 Effacer</button>
+          </div>
+        </div>
+        <div class="log-list" id="log-list">
+          <div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>
+        </div>
+      </div>
+
+      <!-- ══ BACKUP ══ -->
+      <div class="section" id="section-backup">
+        <div class="section-header">
+          <div class="section-title"><span class="ico">💾</span> Backup & Restauration</div>
+        </div>
+        <div class="form-grid">
+          <div class="c-card">
+            <div class="c-card-header"><div class="c-card-title">⬇ Export Base Complète</div></div>
+            <div class="c-card-body" style="display:flex;flex-direction:column;gap:10px">
+              <p style="font-size:12px;color:var(--tm)">Exporte toutes les feuilles (RESERVATIONS, AGENCIES, PRICES, LOGS…) en JSON structuré.</p>
+              <button class="btn btn-gold" onclick="doExportBase()">⬇ Télécharger JSON complet</button>
+              <button class="btn btn-ghost" onclick="exportResCSV()">⬇ Export CSV réservations</button>
+            </div>
+          </div>
+          <div class="c-card">
+            <div class="c-card-header"><div class="c-card-title">⬆ Import / Restauration</div></div>
+            <div class="c-card-body" style="display:flex;flex-direction:column;gap:10px">
+              <div class="info-banner danger" style="margin-bottom:0">
+                <span>⚠️</span>
+                <span>L'import remplace les données existantes. Effectuez un backup avant toute restauration.</span>
+              </div>
+              <div class="fg"><label>Feuille cible</label>
+                <select id="import-sheet">
+                  <option value="RESERVATIONS">RESERVATIONS</option>
+                  <option value="AGENCIES">AGENCIES</option>
+                  <option value="PRICES">PRICES</option>
+                  <option value="EMAIL_TEMPLATES">EMAIL_TEMPLATES</option>
+                </select>
+              </div>
+              <div class="fg"><label>Données JSON (tableau de tableaux)</label>
+                <textarea id="import-data" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:8px;font-family:var(--mono);font-size:11px;color:var(--text);width:100%;min-height:100px;resize:vertical" placeholder='[["NHC-2601-11001","2025-01-10","pendente",...], ...]'></textarea>
+              </div>
+              <button class="btn btn-danger" onclick="doImport()">⬆ Importer (remplace les données)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ═══ MODAL RÉSERVATION ═══ -->
+<div class="overlay" id="ov-res" onclick="closeOv('ov-res',event)">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div><div class="modal-title">✏️ Éditer la Réservation</div><div class="modal-sub" id="m-res-id">—</div></div>
+      <button class="modal-close" onclick="closeModal('ov-res')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-msg" id="m-res-msg"></div>
+      <div class="form-grid">
+        <div class="fg"><label>Statut</label><select id="ef-statut"><option value="pendente">⏳ Pendente</option><option value="confirmado">✅ Confirmado</option><option value="cancelado">❌ Cancelado</option><option value="realizado">🏁 Realizado</option></select></div>
+        <div class="fg"><label>Prix Final (€)</label><input type="number" id="ef-prix" min="0" step="0.01"></div>
+        <div class="fg"><label>Nom Client</label><input type="text" id="ef-nom"></div>
+        <div class="fg"><label>Email Client</label><input type="email" id="ef-email"></div>
+        <div class="fg"><label>Téléphone</label><input type="tel" id="ef-tel"></div>
+        <div class="fg"><label>Réf. OTA</label><input type="text" id="ef-ota"></div>
+        <div class="fg"><label>Point de départ</label><input type="text" id="ef-depart"></div>
+        <div class="fg"><label>Destination</label><input type="text" id="ef-dest"></div>
+        <div class="fg"><label>Date Transfer</label><input type="date" id="ef-date"></div>
+        <div class="fg"><label>Heure Transfer</label><input type="time" id="ef-heure"></div>
+        <div class="fg"><label>Personnes</label><input type="number" id="ef-pax" min="1"></div>
+        <div class="fg"><label>Malas</label><input type="number" id="ef-malas" min="0"></div>
+        <div class="fg"><label>N° Vol</label><input type="text" id="ef-vol"></div>
+        <div class="fg"><label>N° Chambre</label><input type="text" id="ef-room"></div>
+        <div class="fg"><label>Agence</label><select id="ef-agence"><option value="">— Non attribuée —</option></select></div>
+        <div class="fg"><label>Statut Paiement</label><select id="ef-paiement"><option value="non_payé">Non payé</option><option value="payé">Payé</option><option value="remboursé">Remboursé</option></select></div>
+        <div class="fg full"><label>Commentaires</label><textarea id="ef-comments"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" onclick="deleteReserva()">🗑 Supprimer</button>
+      <button class="btn btn-ghost" onclick="closeModal('ov-res')">Annuler</button>
+      <button class="btn btn-gold" id="btn-save-res" onclick="doSaveRes()">💾 Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL DÉTAIL RÉSERVATION (Admin — pleins pouvoirs) ═══ -->
+<div class="overlay" id="ov-res-detail" onclick="closeOv('ov-res-detail',event)">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div><div class="modal-title">👁 Détail Réservation</div><div class="modal-sub" id="adm-d-id">—</div></div>
+      <button class="modal-close" onclick="closeModal('ov-res-detail')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="res-detail-grid" id="adm-d-grid"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('ov-res-detail')">Fermer</button>
+      <button class="btn btn-ghost btn-sm" onclick="openAdmAssignFromDetail()">🏢 Agence</button>
+      <button class="btn btn-ghost btn-sm" onclick="openAdmHist(S.curResId)">📋 Historique</button>
+      <button class="btn btn-warn btn-sm" id="adm-btn-cancel" onclick="admCancelRes()">❌ Annuler</button>
+      <button class="btn btn-success btn-sm" id="adm-btn-real" onclick="admQuickRealizado()">🏁 Realizado</button>
+      <button class="btn btn-gold btn-sm" id="adm-btn-pago" onclick="admQuickPago()">💶 Payé</button>
+      <button class="btn btn-info btn-sm" onclick="openResEdit(S.curResId)">✏️ Éditer tout</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL ASSIGNER AGENCE (Admin) ═══ -->
+<div class="overlay" id="ov-res-assign" onclick="closeOv('ov-res-assign',event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title">🏢 Assigner une Agence</div><div class="modal-sub" id="adm-as-id">—</div></div>
+      <button class="modal-close" onclick="closeModal('ov-res-assign')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-msg" id="adm-as-msg"></div>
+      <div class="fg"><label>Agence</label><select id="adm-as-agence" style="width:100%"><option value="">— Non attribuée —</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('ov-res-assign')">Annuler</button>
+      <button class="btn btn-gold" onclick="doAdmAssign()">Assigner</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL HISTORIQUE (Admin) ═══ -->
+<div class="overlay" id="ov-res-hist" onclick="closeOv('ov-res-hist',event)">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div><div class="modal-title">📋 Historique</div><div class="modal-sub" id="adm-h-id">—</div></div>
+      <button class="modal-close" onclick="closeModal('ov-res-hist')">✕</button>
+    </div>
+    <div class="modal-body"><div class="hist-list" id="adm-hist-list"></div></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('ov-res-hist')">Fermer</button></div>
+  </div>
+</div>
+
+<!-- ═══ MODAL AGENCE ═══ -->
+<div class="overlay" id="ov-ag" onclick="closeOv('ov-ag',event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="m-ag-title">Agence</div></div>
+      <button class="modal-close" onclick="closeModal('ov-ag')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-msg" id="m-ag-msg"></div>
+      <div class="form-grid">
+        <div class="fg"><label>ID Agence *</label><input type="text" id="ag-id" placeholder="AGN002"></div>
+        <div class="fg"><label>Statut</label><select id="ag-statut"><option value="actif">Actif</option><option value="inactif">Inactif</option></select></div>
+        <div class="fg full"><label>Nom</label><input type="text" id="ag-nom"></div>
+        <div class="fg"><label>Email</label><input type="email" id="ag-email"></div>
+        <div class="fg"><label>Mot de passe</label><input type="text" id="ag-pass" autocomplete="new-password"></div>
+        <div class="fg"><label>Méthode paiement</label><select id="ag-meth"><option value="virement">Virement</option><option value="espèces">Espèces</option><option value="carte">Carte</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('ov-ag')">Annuler</button>
+      <button class="btn btn-gold" onclick="doSaveAgencia()">💾 Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL PRIX ═══ -->
+<div class="overlay" id="ov-pr" onclick="closeOv('ov-pr',event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="m-pr-title">Prix</div></div>
+      <button class="modal-close" onclick="closeModal('ov-pr')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-msg" id="m-pr-msg"></div>
+      <div class="form-grid">
+        <div class="fg"><label>De (départ)</label><input type="text" id="pr-de" placeholder="NH Collection Lisboa Liberdade"></div>
+        <div class="fg"><label>Pour (destination)</label><input type="text" id="pr-pour" placeholder="Lisbon Airport"></div>
+        <div class="fg"><label>Véhicule</label><select id="pr-veh"><option value="Sedan">Sedan</option><option value="Van">Van</option><option value="Minibus">Minibus</option></select></div>
+        <div class="fg"><label>Pax minimum</label><input type="number" id="pr-pax-min" min="1" max="99" step="1" placeholder="1" value="1"></div>
+        <div class="fg"><label>Pax maximum</label><input type="number" id="pr-pax-max" min="1" max="99" step="1" placeholder="99" value="99"></div>
+        <div class="fg"><label>Prix €</label><input type="number" id="pr-prix" min="0" step="0.01" placeholder="35"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('ov-pr')">Annuler</button>
+      <button class="btn btn-gold" onclick="doSavePrice()">💾 Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL PREVIEW EMAIL ═══ -->
+<div class="overlay" id="ov-preview" onclick="closeOv('ov-preview',event)">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div><div class="modal-title">👁 Prévisualisation Email</div></div>
+      <button class="modal-close" onclick="closeModal('ov-preview')">✕</button>
+    </div>
+    <div class="modal-body">
+      <iframe id="preview-frame" style="width:100%;height:420px;border:1px solid var(--border);border-radius:var(--r);background:#fff"></iframe>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('ov-preview')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL CONFIRM DANGER ═══ -->
+<div class="overlay" id="ov-confirm" onclick="closeOv('ov-confirm',event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="confirm-title">Confirmation</div></div>
+      <button class="modal-close" onclick="closeModal('ov-confirm')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-banner danger" style="margin-bottom:0">
+        <span>⚠️</span>
+        <span id="confirm-text">—</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('ov-confirm')">Annuler</button>
+      <button class="btn btn-danger" id="confirm-ok" onclick="">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════ -->
+<script>
+// ─────────────────────────────────────────────
+// ÉTAT GLOBAL
+// ─────────────────────────────────────────────
+const S = {
+  token        : null,
+  adminNom     : null,
+  reservas     : [],
+  agencias     : [],
+  prices       : [],
+  templates    : {},
+  logs         : [],
+  permissions  : {},   // { agencyId: { loginBloque, peutCreer, peutModifier, peutAnnuler, voirPrix } }
+  services     : [],   // [ { id, nom, desc, actif, critique } ]
+  servicesLog  : [],
+  curResId     : null,
+  curPrIsNew   : false,
+  resPage      : 1,
+  resPerPage   : 25,
+  resSortKey   : null,
+  resSortDir   : 1
+};
+
+/* Session : F5 sans déconnexion ; déconnexion auto après 3 h sans activité. */
+const PLANB_IDLE_MS = 3 * 60 * 60 * 1000;
+const PLANB_TOK_SS = 'planb_tok';
+const PLANB_NOM_SS = 'planb_nom';
+const PLANB_TOK_LS = 'planb_tok_mirror';
+const PLANB_NOM_LS = 'planb_nom_mirror';
+const PLANB_ACT = 'planb_last_activity';
+
+function persistPlanBSession(tok, nom) {
+  try {
+    sessionStorage.setItem(PLANB_TOK_SS, tok);
+    sessionStorage.setItem(PLANB_NOM_SS, nom);
+    localStorage.setItem(PLANB_TOK_LS, tok);
+    localStorage.setItem(PLANB_NOM_LS, nom);
+  } catch (e) {}
+}
+function readPlanBToken() {
+  try { return sessionStorage.getItem(PLANB_TOK_SS) || localStorage.getItem(PLANB_TOK_LS); } catch (e) { return null; }
+}
+function readPlanBNom() {
+  try { return sessionStorage.getItem(PLANB_NOM_SS) || localStorage.getItem(PLANB_NOM_LS); } catch (e) { return null; }
+}
+function clearPlanBSessionStorage() {
+  try {
+    sessionStorage.removeItem(PLANB_TOK_SS);
+    sessionStorage.removeItem(PLANB_NOM_SS);
+    localStorage.removeItem(PLANB_TOK_LS);
+    localStorage.removeItem(PLANB_NOM_LS);
+    localStorage.removeItem(PLANB_ACT);
+  } catch (e) {}
+}
+function bumpPlanBActivity() {
+  if (!S.token) return;
+  try { localStorage.setItem(PLANB_ACT, String(Date.now())); } catch (e) {}
+}
+function isPlanBIdleExpired() {
+  try {
+    const last = parseInt(localStorage.getItem(PLANB_ACT) || '0', 10);
+    if (!last) return false;
+    return Date.now() - last > PLANB_IDLE_MS;
+  } catch (e) { return false; }
+}
+function logoutPlanBIdle() {
+  clearPlanBSessionStorage();
+  S.token = null;
+  S.adminNom = null;
+  document.getElementById('app-screen')?.classList.remove('on');
+  const loginSc = document.getElementById('login-screen');
+  if (loginSc) loginSc.style.display = 'flex';
+  document.getElementById('admin-id').value = '';
+  document.getElementById('admin-pass').value = '';
+  toast('Session fermée après 3 h sans activité.', 'default');
+}
+
+const DEMO_MODE = !API_URL || (API_URL === 'VOTRE_URL_API_APPS_SCRIPT' || (API_URL && API_URL.includes('VOTRE_DEPLOIEMENT_APPS_SCRIPT')));
+
+// ─────────────────────────────────────────────
+// API
+// ─────────────────────────────────────────────
+async function api(payload) {
+  if (DEMO_MODE) return demoApi(payload);
+  const r = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload)
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return await r.json();
+}
+
+/** Téléphone compact pour API / Sheets : supprime espaces, espaces insécables, tirets, points, parenthèses (conserve + et chiffres). */
+function normaliserTelephonePourSauvegarde(v) {
+  if (v == null) return '';
+  const s = String(v).trim();
+  if (!s) return '';
+  return s.replace(/[\s\u00A0\u2007\u202F\-\.\(\)\u2010\u2011\u2012\u2013\u2014\u2015]/g, '');
+}
+
+// ─────────────────────────────────────────────
+// UTILITAIRES
+// ─────────────────────────────────────────────
+function toast(msg, type = 'default') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast ' + type + ' show';
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function msg(id, text, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'modal-msg ' + type + ' show';
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const p = d.split('-');
+  return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : d;
+}
+
+function fmtDateTime() {
+  return new Date().toLocaleString('fr-FR');
+}
+
+function badge(st) {
+  const m = {
+    pendente  : ['b-pend',  '⏳ Pendente'],
+    confirmado: ['b-conf',  '✅ Confirmado'],
+    cancelado : ['b-canc',  '❌ Cancelado'],
+    realizado : ['b-real',  '🏁 Realizado'],
+    actif     : ['b-actif', '● Actif'],
+    inactif   : ['b-inactif','○ Inactif'],
+    bloque    : ['b-bloque', '🚫 Bloqué'],
+    master    : ['b-master', '👑 Master']
+  };
+  const [c, l] = m[st] || ['b-pend', st];
+  return `<span class="badge ${c}">${l}</span>`;
+}
+
+function oIco(t) {
+  return { airport: '✈️', hotel: '🏨', bus: '🚌', train: '🚂', highspeed: '🚄' }[t] || '🚗';
+}
+
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + name)?.classList.add('active');
+  document.getElementById('nav-' + name)?.classList.add('active');
+  const loaders = {
+    overview: 'loadOverview', reservas: 'loadReservas', upcoming: 'loadUpcomingSection',
+    'nova-reserva': 'loadNovaReservaSection',
+    agencias: 'loadAgencias', prices: 'loadPrices',
+    templates: 'loadTemplates', logs: 'loadLogs',
+    permissions: 'loadPermissions', services: 'loadServices'
+  };
+  if (loaders[name]) window[loaders[name]]();
+}
+
+function doRefresh() {
+  const active = document.querySelector('.section.active')?.id?.replace('section-', '');
+  if (active) showSection(active);
+}
+
+function openModal(id)       { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeModal(id)      { document.getElementById(id).classList.remove('open'); document.body.style.overflow = ''; }
+function closeOv(id, e)      { if (e.target === document.getElementById(id)) closeModal(id); }
+
+function confirmDanger(title, text, onConfirm) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-text').textContent = text;
+  const ok = document.getElementById('confirm-ok');
+  ok.onclick = () => { closeModal('ov-confirm'); onConfirm(); };
+  openModal('ov-confirm');
+}
+
+// ─────────────────────────────────────────────
+// AUTH
+// ─────────────────────────────────────────────
+async function doLogin() {
+  const id   = document.getElementById('admin-id').value.trim();
+  const pass = document.getElementById('admin-pass').value.trim();
+  const err  = document.getElementById('login-err');
+  const btn  = document.getElementById('login-btn');
+  if (!id || !pass) { err.textContent = 'Remplir tous les champs.'; err.classList.add('show'); return; }
+  err.classList.remove('show'); btn.classList.add('loading'); btn.disabled = true;
+  try {
+    const d = await api({ action: 'connexionPlanB', adminId: id, motDePasse: pass });
+    if (d.success) {
+      S.token = d.token; S.adminNom = d.adminNom;
+      persistPlanBSession(S.token, S.adminNom);
+      bumpPlanBActivity();
+      bootApp();
+    } else {
+      err.textContent = d.error || 'Identifiants incorrects.';
+      err.classList.add('show');
+    }
+  } catch (e) {
+    err.textContent = 'Erreur de connexion. Vérifiez API_URL.';
+    err.classList.add('show');
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}
+
+function bootApp() {
+  document.getElementById('admin-nom').textContent = S.adminNom;
+  document.getElementById('ov-user').textContent = S.adminNom;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').classList.add('on');
+  // Demo bar
+  if (DEMO_MODE) document.getElementById('demo-bar').classList.remove('hidden');
+  // API info
+  document.getElementById('sys-api').textContent = DEMO_MODE ? '⚠️ DÉMO' : (API_URL.length > 38 ? API_URL.slice(0, 38) + '…' : API_URL);
+  // Clock
+  setInterval(() => {
+    document.getElementById('sys-clock').textContent = new Date().toLocaleTimeString('fr-FR');
+  }, 1000);
+  // Init date pickers
+  const today = new Date().toISOString().slice(0, 10);
+  const firstOfMonth = today.slice(0, 8) + '01';
+  document.getElementById('pdf-date-from').value = firstOfMonth;
+  document.getElementById('pdf-date-to').value = today;
+  document.getElementById('report-month').value = today.slice(0, 7);
+  showSection('overview');
+}
+
+async function doLogout() {
+  try { await api({ action: 'deconnexionPlanB', planbToken: S.token }); } catch (e) {}
+  clearPlanBSessionStorage();
+  S.token = null;
+  S.adminNom = null;
+  document.getElementById('app-screen').classList.remove('on');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('admin-id').value = '';
+  document.getElementById('admin-pass').value = '';
+}
+
+// ─────────────────────────────────────────────
+// OVERVIEW
+// ─────────────────────────────────────────────
+async function loadOverview() {
+  try {
+    const d = await api({ action: 'getStats', planbToken: S.token, adminToken: S.token });
+    if (d.success) {
+      const s = d.stats;
+      ['total', 'pend', 'conf', 'canc', 'real'].forEach((k, i) => {
+        const keys = ['total', 'pendentes', 'confirmadas', 'canceladas', 'realizadas'];
+        const el = document.getElementById('ov-' + k);
+        if (el) el.textContent = s[keys[i]] ?? 0;
+      });
+      const nb = document.getElementById('nb-pend');
+      if (nb) { nb.textContent = s.pendentes || 0; nb.className = 'nav-badge' + (s.pendentes > 0 ? '' : ' green'); }
+    }
+  } catch (e) {}
+  // Load permissions summary for overview
+  try {
+    const dp = await api({ action: 'planb_getPermissions', planbToken: S.token });
+    if (dp.success) {
+      const blocked = Object.values(dp.permissions || {}).filter(p => p.loginBloque).length;
+      document.getElementById('ov-bloque').textContent = blocked > 0 ? `${blocked} bloqué(s)` : '0 — Tous actifs';
+      const bEl = document.getElementById('nb-bloque');
+      if (bEl) { bEl.style.display = blocked > 0 ? 'inline' : 'none'; bEl.textContent = blocked; }
+    }
+  } catch (e) {}
+  // Load services summary
+  try {
+    const ds = await api({ action: 'planb_getServices', planbToken: S.token });
+    if (ds.success) {
+      const active = (ds.services || []).filter(s => s.actif).length;
+      const total  = (ds.services || []).length;
+      document.getElementById('ov-services').textContent = `${active}/${total} actifs`;
+    }
+  } catch (e) {}
+}
+
+
+function parseResDate(d){
+  if(!d) return null;
+  if(d instanceof Date) return isNaN(d.getTime()) ? null : d;
+  const s = String(d).trim();
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(iso) return new Date(parseInt(iso[1],10), parseInt(iso[2],10)-1, parseInt(iso[3],10));
+  const dmy = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if(dmy) return new Date(parseInt(dmy[3],10), parseInt(dmy[2],10)-1, parseInt(dmy[1],10));
+  try { const dt = new Date(s + 'T00:00:00'); return isNaN(dt.getTime()) ? null : dt; } catch(e) { return null; }
+}
+
+function getUpcomingReservasAdmin(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  return (S.reservas || [])
+    .filter(r => r.statut !== 'realizado' && r.statut !== 'cancelado')
+    .filter(r => { const d = parseResDate(r.dateTransfer); return d && d >= today; })
+    .sort((a,b) => {
+      const da = parseResDate(a.dateTransfer), db = parseResDate(b.dateTransfer);
+      if(da < db) return -1; if(da > db) return 1;
+      return String(a.heureTransfer||'').localeCompare(String(b.heureTransfer||''));
+    });
+}
+
+function updateUpcomingCountsAdmin(){
+  const n = getUpcomingReservasAdmin().length;
+  const el = document.getElementById('nb-upcoming');
+  if(el){ el.textContent = n; el.style.display = n > 0 ? 'inline' : 'none'; }
+  const ov = document.getElementById('ov-upcoming');
+  if(ov) ov.textContent = n;
+}
+
+function renderUpcomingAdmin(){
+  const wrap = document.getElementById('admin-timeline-wrap');
+  if(!wrap) return;
+  const upcoming = getUpcomingReservasAdmin();
+  if(!upcoming.length){
+    wrap.innerHTML = '<div class="empty"><div class="empty-icon">🗓</div><div class="empty-title">Aucun transfer futur en attente</div><div class="empty-sub">Toutes les réservations futures sont traitées ou filtrées.</div></div>';
+    return;
+  }
+  const today = new Date(); today.setHours(0,0,0,0);
+  const groups = {};
+  upcoming.forEach(r => {
+    const k = r.dateTransfer || '';
+    if(!groups[k]) groups[k] = [];
+    groups[k].push(r);
+  });
+  let html = '';
+  Object.keys(groups).sort().forEach(dateKey => {
+    const d = parseResDate(dateKey);
+    const diffDays = Math.round((d - today) / 86400000);
+    let labelDate;
+    if(diffDays === 0) labelDate = "Aujourd'hui — " + fmtDate(dateKey);
+    else if(diffDays === 1) labelDate = 'Demain — ' + fmtDate(dateKey);
+    else labelDate = fmtDate(dateKey);
+    html += '<div class="timeline-day"><div class="timeline-date">' + labelDate + '</div><div class="timeline-cards">';
+    groups[dateKey].forEach(r => {
+      const isToday = diffDays === 0;
+      const isUrgent = diffDays <= 1 && r.statut === 'pendente';
+      const agLabel = r.agencyId ? ((S.agencias||[]).find(a=>a.id===r.agencyId)?.nom || r.agencyId) : '';
+      const rid = String(r.id).replace(/'/g, "\\'");
+      html += '<div class="tl-card ' + (isUrgent?'urgent':isToday?'today':'') + '" onclick="openResEdit(\'' + rid + '\')">' +
+        '<div><div class="tl-time">' + String(r.heureTransfer||'—').slice(0,5) + '</div><div class="tl-time-lbl">h</div></div>' +
+        '<div class="tl-divider"></div><div class="tl-body">' +
+        '<div class="tl-ref">' + r.id + '</div><div class="tl-client">' + (r.clientNom||'—') + '</div>' +
+        '<div class="tl-route">' + oIco(r.origineType) + ' ' + (r.pointDepart||'—') + ' → ' + (r.destination||'—') + '</div>' +
+        '<div class="tl-meta"><span>👤 ' + (r.personnes||'—') + '</span><span>🧳 ' + (r.malas||'0') + '</span>' +
+        (r.numVol ? '<span>✈️ ' + r.numVol + '</span>' : '') +
+        (agLabel ? '<span>🏢 ' + agLabel + '</span>' : '') +
+        '<span>💶 ' + (r.prixFinal ? r.prixFinal + ' €' : '—') + '</span></div></div>' +
+        '<div class="tl-acts">' + badge(r.statut) + '</div></div>';
+    });
+    html += '</div></div>';
+  });
+  wrap.innerHTML = html;
+}
+
+function refreshAdminResaViews(){
+  updateUpcomingCountsAdmin();
+  renderReservas();
+  if(document.getElementById('section-upcoming')?.classList.contains('active')) renderUpcomingAdmin();
+}
+
+function loadUpcomingSection(forceReload){
+  if(forceReload || !S.reservas.length){
+    const w = document.getElementById('admin-timeline-wrap');
+    if(w) w.innerHTML = '<div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>';
+    loadReservas();
+    return;
+  }
+  renderUpcomingAdmin();
+}
+
+// ─────────────────────────────────────────────
+// RÉSERVATIONS
+// ─────────────────────────────────────────────
+async function loadReservas() {
+  document.getElementById('res-table-wrap').innerHTML = '<div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>';
+  document.getElementById('res-pagination').style.display = 'none';
+  try {
+    const [d, da] = await Promise.all([
+      api({ action: 'planb_getAll', planbToken: S.token, filtres: {} }),
+      api({ action: 'planb_getAgencias', planbToken: S.token })
+    ]);
+    if (!d.success) { if (d.sessionExpired) doLogout(); showResError(d.error); return; }
+    if (da.success) S.agencias = da.agencias || [];
+    S.reservas = d.reservations || [];
+    S.resPage = 1;
+    refreshAdminResaViews();
+  } catch (e) { showResError(e.message); }
+}
+
+function showResError(m) {
+  document.getElementById('res-table-wrap').innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">Erreur</div><div class="empty-sub">${m}</div></div>`;
+}
+
+function filterResBy(statut) {
+  if(statut === 'upcoming'){ showSection('upcoming'); return; }
+  showSection('reservas');
+  document.getElementById('res-filter-statut').value = statut;
+  renderReservas();
+}
+
+function planbFilteredReservas() {
+  const search = document.getElementById('res-search')?.value.toLowerCase() || '';
+  const statut = document.getElementById('res-filter-statut')?.value || '';
+  let data = S.reservas;
+  if (search) data = data.filter(r => (r.id + r.clientNom + r.clientEmail + r.numReservaOta).toLowerCase().includes(search));
+  if (statut) data = data.filter(r => r.statut === statut);
+  return data;
+}
+
+function planbResSortMark(key) {
+  if (S.resSortKey !== key) return '';
+  return S.resSortDir === 1 ? ' ▲' : ' ▼';
+}
+function togglePlanbResSort(key) {
+  if (S.resSortKey === key) S.resSortDir = -S.resSortDir;
+  else { S.resSortKey = key; S.resSortDir = 1; }
+  S.resPage = 1;
+  renderReservas();
+}
+function sortPlanbReservas(rows) {
+  const k = S.resSortKey;
+  if (!k) return rows;
+  const dir = S.resSortDir || 1;
+  const num = x => { const v = parseFloat(String(x == null ? '' : x).replace(',', '.')); return isNaN(v) ? 0 : v; };
+  const payOrder = s => {
+    s = String(s || '');
+    if (s === 'payé') return 0;
+    if (s === 'remboursé') return 1;
+    if (s === 'non_payé') return 2;
+    return 3;
+  };
+  const agLab = r => {
+    if (!r || !r.agencyId) return '';
+    const a = (S.agencias || []).find(x => x.id === r.agencyId);
+    return String((a && a.nom) ? (a.nom + ' ' + r.agencyId) : r.agencyId).toLowerCase();
+  };
+  const cmp = (a, b) => {
+    let r0 = 0;
+    switch (k) {
+      case 'id': r0 = String(a.id || '').localeCompare(String(b.id || '')); break;
+      case 'client': r0 = String(a.clientNom || '').toLowerCase().localeCompare(String(b.clientNom || '').toLowerCase()); break;
+      case 'date': r0 = String(a.dateTransfer || '').localeCompare(String(b.dateTransfer || '')); break;
+      case 'hour': r0 = String(a.heureTransfer || '').localeCompare(String(b.heureTransfer || '')); break;
+      case 'route': r0 = (String(a.pointDepart || '') + ' → ' + String(a.destination || '')).toLowerCase().localeCompare((String(b.pointDepart || '') + ' → ' + String(b.destination || '')).toLowerCase()); break;
+      case 'pax': r0 = (parseInt(a.personnes, 10) || 0) - (parseInt(b.personnes, 10) || 0); break;
+      case 'agency': r0 = agLab(a).localeCompare(agLab(b)); break;
+      case 'price': r0 = num(a.prixFinal) - num(b.prixFinal); break;
+      case 'payment': r0 = payOrder(a.statutPaiement) - payOrder(b.statutPaiement); break;
+      case 'statut': r0 = String(a.statut || '').localeCompare(String(b.statut || '')); break;
+      default: r0 = 0;
+    }
+    return dir * r0;
+  };
+  return [...rows].sort(cmp);
+}
+
+function renderReservas() {
+  const data = sortPlanbReservas(planbFilteredReservas());
+
+  if (!data.length) {
+    document.getElementById('res-table-wrap').innerHTML = `<div class="empty"><div class="empty-icon">📭</div><div class="empty-title">Aucune réservation</div><div class="empty-sub">Essayez d'ajuster les filtres.</div></div>`;
+    document.getElementById('res-pagination').style.display = 'none';
+    return;
+  }
+
+  const total = data.length;
+  const pages = Math.ceil(total / S.resPerPage);
+  S.resPage = Math.min(S.resPage, pages);
+  const start = (S.resPage - 1) * S.resPerPage;
+  const end   = Math.min(start + S.resPerPage, total);
+  const slice = data.slice(start, end);
+
+  let html = `<table><thead><tr>
+    <th class="th-sort" onclick="togglePlanbResSort('id')">Réf.${planbResSortMark('id')}</th>
+    <th class="th-sort" onclick="togglePlanbResSort('client')">Client${planbResSortMark('client')}</th>
+    <th class="th-sort" onclick="togglePlanbResSort('date')">Date${planbResSortMark('date')}</th>
+    <th class="th-sort" onclick="togglePlanbResSort('hour')">H.${planbResSortMark('hour')}</th>
+    <th class="th-sort" onclick="togglePlanbResSort('route')">Trajet${planbResSortMark('route')}</th>
+    <th class="th-sort" onclick="togglePlanbResSort('pax')">Pax${planbResSortMark('pax')}</th>
+    <th class="th-sort" onclick="togglePlanbResSort('agency')">Ag.${planbResSortMark('agency')}</th>
+    <th class="th-sort" onclick="togglePlanbResSort('price')">Prix${planbResSortMark('price')}</th>
+    <th class="th-sort" onclick="togglePlanbResSort('payment')">Paiement${planbResSortMark('payment')}</th>
+    <th class="th-sort" onclick="togglePlanbResSort('statut')">Statut${planbResSortMark('statut')}</th>
+    <th>Actions</th>
+  </tr></thead><tbody>`;
+
+  for (const r of slice) {
+    const payBadge = r.statutPaiement === 'payé'
+      ? `<span style="color:var(--success);font-size:10px;font-weight:700">✓ Payé</span>`
+      : r.statutPaiement === 'remboursé'
+      ? `<span style="color:var(--info);font-size:10px;font-weight:700">↩ Remboursé</span>`
+      : `<span style="color:var(--ts);font-size:10px">Non payé</span>`;
+
+    html += `<tr>
+      <td class="mono">${r.id}</td>
+      <td class="bold">${r.clientNom || '—'}</td>
+      <td>${fmtDate(r.dateTransfer)}</td>
+      <td>${r.heureTransfer || '—'}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${oIco(r.origineType)} ${r.pointDepart || '—'} → ${r.destination || '—'}</td>
+      <td>${r.personnes || '—'}👤</td>
+      <td style="font-size:11px">${r.agencyId || '<span style="color:var(--ts)">—</span>'}</td>
+      <td><strong>${r.prixFinal ? r.prixFinal + '€' : '—'}</strong></td>
+      <td>${payBadge}</td>
+      <td>${badge(r.statut)}</td>
+      <td><div class="row-acts">
+        <button class="btn btn-ghost btn-sm" onclick="openAdmDetail('${r.id}')" title="Détail">👁</button>
+        <button class="btn btn-info btn-sm" onclick="openResEdit('${r.id}')" title="Éditer">✏️</button>
+        <button class="btn btn-success btn-sm" onclick="openAdmAssign('${r.id}')" title="Agence">🏢</button>
+        <button class="btn btn-ghost btn-sm" onclick="openAdmHist('${r.id}')" title="Historique">📋</button>
+      </div></td>
+    </tr>`;
+  }
+  html += `</tbody></table>`;
+  document.getElementById('res-table-wrap').innerHTML = html;
+
+  const pagEl  = document.getElementById('res-pagination');
+  const infoEl = document.getElementById('res-page-info');
+  const btnsEl = document.getElementById('res-page-btns');
+  pagEl.style.display = 'flex';
+  infoEl.textContent = `${start + 1}–${end} sur ${total}`;
+  let btnsHtml = `<button class="page-btn" onclick="resGoPage(${S.resPage - 1})" ${S.resPage <= 1 ? 'disabled' : ''}>‹</button>`;
+  for (let p = Math.max(1, S.resPage - 2); p <= Math.min(pages, S.resPage + 2); p++)
+    btnsHtml += `<button class="page-btn ${p === S.resPage ? 'active' : ''}" onclick="resGoPage(${p})">${p}</button>`;
+  btnsHtml += `<button class="page-btn" onclick="resGoPage(${S.resPage + 1})" ${S.resPage >= pages ? 'disabled' : ''}>›</button>`;
+  btnsEl.innerHTML = btnsHtml;
+}
+
+function resGoPage(p) {
+  const pages = Math.ceil(sortPlanbReservas(planbFilteredReservas()).length / S.resPerPage);
+  if (p < 1 || p > pages) return;
+  S.resPage = p; renderReservas();
+}
+
+// ─────────────────────────────────────────────
+// NOVA RESERVA (Plan B — formulaire complet, indépendant du staff)
+// ─────────────────────────────────────────────
+async function fetchAgenciasForSelect() {
+  try {
+    const d = await api({ action: 'planb_getAgencias', planbToken: S.token });
+    if (d.success) S.agencias = d.agencias || [];
+    if (d.sessionExpired) doLogout();
+  } catch (e) {}
+}
+
+async function fetchPricesForAuto() {
+  try {
+    const d = await api({ action: 'planb_getPrices', planbToken: S.token, adminToken: S.token, _t: Date.now() });
+    if (d.success) {
+      S.prices = (d.prices || []).map((p, i) => {
+        if (!p.sheetRow) p.sheetRow = i + 2;
+        return p;
+      });
+    }
+    if (d.sessionExpired) doLogout();
+  } catch (e) {}
+}
+
+function fillAdmCrAgSelect() {
+  const sel = document.getElementById('adm-cr-ag');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Non attribuée —</option>';
+  const skip = ['HOTEL_ADMIN', 'PLANB_ADMIN', 'MASTER_ADMIN', 'GESTION_MDP'];
+  (S.agencias || []).forEach(a => {
+    if (!a || skip.includes(a.id)) return;
+    const o = document.createElement('option');
+    o.value = a.id;
+    o.textContent = a.id + ' — ' + (a.nom || '');
+    sel.appendChild(o);
+  });
+  if (cur && [...sel.options].some(opt => opt.value === cur)) sel.value = cur;
+}
+
+async function loadNovaReservaSection() {
+  await Promise.all([fetchAgenciasForSelect(), fetchPricesForAuto()]);
+  fillAdmCrAgSelect();
+  S._admPriceIndex = null;
+  admOnOrigChange();
+}
+
+function admOnOrigChange() {
+  const orig = document.getElementById('adm-cr-orig').value;
+  const dep = document.getElementById('adm-cr-depart');
+  const dest = document.getElementById('adm-cr-dest');
+  if (orig === 'airport') { dep.value = 'Lisbon Airport'; dest.value = 'NH Collection Lisboa Liberdade'; }
+  else if (orig === 'hotel') { dep.value = 'NH Collection Lisboa Liberdade'; dest.value = 'Lisbon Airport'; }
+  else if (orig === 'highspeed') { dep.value = 'Gare do Oriente'; dest.value = 'NH Collection Lisboa Liberdade'; }
+  else if (orig === 'train') { dep.value = 'Santa Apolónia'; dest.value = 'NH Collection Lisboa Liberdade'; }
+  else if (orig === 'bus') { dep.value = 'Sete Rios Terminal'; dest.value = 'NH Collection Lisboa Liberdade'; }
+  admAutoPrix();
+}
+
+function parsePaxUi(v) {
+  const s = String(v || '').trim();
+  if (!s) return 1;
+  if (s.includes('+')) { const n = parseInt(s, 10); return isNaN(n) ? 9 : Math.max(1, n); }
+  const n = parseInt(s, 10);
+  return isNaN(n) || n < 1 ? 1 : n;
+}
+function matchPriceRoute(p, de, dest) {
+  const pd = String(p.de || '').toLowerCase(), pp = String(p.pour || '').toLowerCase();
+  const dn = String(de || '').toLowerCase(), pn = String(dest || '').toLowerCase();
+  return (pd === dn || pd.includes(dn) || dn.includes(pd)) && (pp === pn || pp.includes(pn) || pn.includes(pp));
+}
+function matchPricePax(p, pax) {
+  const lo = parseFloat(p.paxMin) || 1;
+  const hi = (p.paxMax === '' || p.paxMax == null) ? 99 : (parseFloat(p.paxMax) || 99);
+  return pax >= lo && pax <= hi;
+}
+function findTarif(prices, de, dest, paxVal) {
+  if (!de || !dest || !paxVal) return null;
+  const pax = parsePaxUi(paxVal);
+  return (prices || []).find(p => matchPriceRoute(p, de, dest) && matchPricePax(p, pax)) || null;
+}
+function escPr(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function admAutoPrix() {
+  const de = document.getElementById('adm-cr-depart').value;
+  const dest = document.getElementById('adm-cr-dest').value;
+  const paxVal = document.getElementById('adm-cr-pax')?.value;
+  const hint = document.getElementById('adm-cr-prix-hint');
+  const prixEl = document.getElementById('adm-cr-prix');
+  if (!de || !dest) { if (hint) hint.textContent = ''; return; }
+  if (!paxVal) {
+    if (prixEl) prixEl.value = '';
+    if (hint) hint.textContent = 'Indiquez le nombre de personnes pour appliquer le tarif du tableau.';
+    return;
+  }
+  const prix = findTarif(S.prices, de, dest, paxVal);
+  if (prix) {
+    if (prixEl) prixEl.value = prix.prix;
+    const paxLbl = (prix.paxMin || '1') + '–' + (prix.paxMax || '99');
+    if (hint) hint.textContent = '✓ Prix auto: ' + String(prix.de).slice(0, 24) + ' → ' + String(prix.pour).slice(0, 24) + ' (' + (prix.vehicule || 'Sedan') + ', ' + paxLbl + ' pax)';
+  } else {
+    if (prixEl) prixEl.value = '';
+    if (hint) hint.textContent = 'Aucun tarif pour ce trajet / nombre de personnes — saisissez le prix manuellement.';
+  }
+}
+
+async function admDoCreateReserva() {
+  const msgEl = document.getElementById('adm-create-msg');
+  if (msgEl) msgEl.className = 'modal-msg';
+  for (const [fid, lbl] of [['adm-cr-nom', 'Nom'], ['adm-cr-email', 'Email'], ['adm-cr-tel', 'Téléphone'], ['adm-cr-pax', 'Personnes']]) {
+    if (!document.getElementById(fid)?.value.trim()) {
+      toast('Champ obligatoire : ' + lbl, 'error');
+      return;
+    }
+  }
+  try {
+    const d = await api({
+      action: 'creerReservacaoERP',
+      planbToken: S.token,
+      nom: document.getElementById('adm-cr-nom').value.trim(),
+      email: document.getElementById('adm-cr-email').value.trim(),
+      telephone: normaliserTelephonePourSauvegarde(document.getElementById('adm-cr-tel').value),
+      numReservaOta: document.getElementById('adm-cr-ota').value.trim(),
+      personnes: document.getElementById('adm-cr-pax').value,
+      malas: document.getElementById('adm-cr-malas').value || '0',
+      langue: document.getElementById('adm-cr-lang').value,
+      origineType: document.getElementById('adm-cr-orig').value,
+      pointDepart: document.getElementById('adm-cr-depart').value,
+      destination: document.getElementById('adm-cr-dest').value,
+      adresseDepart: document.getElementById('adm-cr-addr-dep').value.trim(),
+      adresseDestination: document.getElementById('adm-cr-addr-dest').value.trim(),
+      dateTransfer: document.getElementById('adm-cr-date').value,
+      heureTransfer: document.getElementById('adm-cr-heure').value,
+      numVol: document.getElementById('adm-cr-vol').value.trim(),
+      numTransport: document.getElementById('adm-cr-transport').value.trim(),
+      numChambre: document.getElementById('adm-cr-room').value.trim(),
+      statut: document.getElementById('adm-cr-statut').value,
+      agencyId: document.getElementById('adm-cr-ag').value,
+      prixFinal: document.getElementById('adm-cr-prix').value,
+      statutPaiement: document.getElementById('adm-cr-paiement').value,
+      commentaires: document.getElementById('adm-cr-com').value.trim()
+    });
+    if (d.success) {
+      if (msgEl) { msgEl.textContent = '✅ Réservation créée : ' + d.id; msgEl.className = 'modal-msg success show'; }
+      toast('✅ ' + d.id + ' créée', 'success');
+      admResetCreateForm();
+      try {
+        const dr = await api({ action: 'planb_getAll', planbToken: S.token, filtres: {} });
+        if (dr.success) { S.reservas = dr.reservations || []; S.resPage = 1; }
+      } catch (e2) {}
+    } else {
+      if (d.sessionExpired) doLogout();
+      if (msgEl) { msgEl.textContent = '❌ ' + (d.error || 'Erreur'); msgEl.className = 'modal-msg error show'; }
+      toast('❌ ' + (d.error || 'Erreur'), 'error');
+    }
+  } catch (e) {
+    if (msgEl) { msgEl.textContent = '❌ ' + e.message; msgEl.className = 'modal-msg error show'; }
+    toast('❌ ' + e.message, 'error');
+  }
+}
+
+function admResetCreateForm() {
+  ['adm-cr-nom', 'adm-cr-email', 'adm-cr-tel', 'adm-cr-ota', 'adm-cr-vol', 'adm-cr-transport', 'adm-cr-room', 'adm-cr-date', 'adm-cr-heure', 'adm-cr-prix', 'adm-cr-com', 'adm-cr-addr-dep', 'adm-cr-addr-dest'].forEach(id => {
+    const e = document.getElementById(id);
+    if (e) e.value = '';
+  });
+  ['adm-cr-pax', 'adm-cr-malas', 'adm-cr-ag'].forEach(id => {
+    const e = document.getElementById(id);
+    if (e) e.value = '';
+  });
+  document.getElementById('adm-cr-orig').value = 'airport';
+  document.getElementById('adm-cr-lang').value = 'pt';
+  document.getElementById('adm-cr-statut').value = 'pendente';
+  document.getElementById('adm-cr-paiement').value = 'non_payé';
+  const msgEl = document.getElementById('adm-create-msg');
+  if (msgEl) msgEl.className = 'modal-msg';
+  const hint = document.getElementById('adm-cr-prix-hint');
+  if (hint) hint.textContent = '';
+  fillAdmCrAgSelect();
+  admOnOrigChange();
+}
+
+function fillAdmResAgSelect(selId, agencyId) {
+  const sel = document.getElementById(selId);
+  if (!sel) return;
+  const skip = ['HOTEL_ADMIN', 'PLANB_ADMIN', 'MASTER_ADMIN', 'GESTION_MDP'];
+  const cur = agencyId || sel.value;
+  sel.innerHTML = '<option value="">— Non attribuée —</option>';
+  (S.agencias || []).forEach(a => {
+    if (!a || skip.includes(a.id)) return;
+    const o = document.createElement('option');
+    o.value = a.id;
+    o.textContent = a.id + ' — ' + (a.nom || '');
+    sel.appendChild(o);
+  });
+  if (cur && ![...sel.options].some(o => o.value === cur)) {
+    const o = document.createElement('option');
+    o.value = cur; o.textContent = cur;
+    sel.appendChild(o);
+  }
+  if (cur) sel.value = cur;
+}
+
+function admResDetailItem(lbl, val, full) {
+  return `<div class="res-detail-item${full ? ' full' : ''}"><div class="res-detail-lbl">${lbl}</div><div class="res-detail-val">${val || '—'}</div></div>`;
+}
+
+function openAdmDetail(id) {
+  const r = S.reservas.find(x => x.id === id);
+  if (!r) return;
+  S.curResId = id;
+  document.getElementById('adm-d-id').textContent = id;
+  const agNom = (S.agencias || []).find(a => a.id === r.agencyId)?.nom || r.agencyId || '—';
+  document.getElementById('adm-d-grid').innerHTML = [
+    admResDetailItem('Client', `<strong>${r.clientNom || '—'}</strong>`),
+    admResDetailItem('Email', r.clientEmail),
+    admResDetailItem('Téléphone', r.telephone),
+    admResDetailItem('Date', `${fmtDate(r.dateTransfer)} <strong>${r.heureTransfer || ''}</strong>`),
+    admResDetailItem('Trajet', `${oIco(r.origineType)} ${r.pointDepart || '—'} → ${r.destination || '—'}`, true),
+    admResDetailItem('Pax / Malas', `${r.personnes || '—'} 👤 · ${r.malas || '0'} 🧳`),
+    admResDetailItem('Prix', r.prixFinal ? `<strong style="color:var(--gold)">${r.prixFinal} €</strong>` : '—'),
+    admResDetailItem('Statut', badge(r.statut)),
+    admResDetailItem('Agence', r.agencyId ? `<strong>${agNom}</strong> (${r.agencyId})` : '—'),
+    admResDetailItem('Paiement', r.statutPaiement || '—'),
+    r.commentaires ? admResDetailItem('Commentaires', r.commentaires, true) : ''
+  ].join('');
+  const btnC = document.getElementById('adm-btn-cancel');
+  const btnR = document.getElementById('adm-btn-real');
+  const btnP = document.getElementById('adm-btn-pago');
+  if (btnC) btnC.style.display = (r.statut !== 'cancelado' && r.statut !== 'realizado') ? 'inline-flex' : 'none';
+  if (btnR) btnR.style.display = (r.statut === 'confirmado' || r.statut === 'pendente') ? 'inline-flex' : 'none';
+  if (btnP) btnP.style.display = r.statut !== 'cancelado' ? 'inline-flex' : 'none';
+  openModal('ov-res-detail');
+}
+
+function openAdmAssignFromDetail() {
+  if (!S.curResId) return;
+  closeModal('ov-res-detail');
+  openAdmAssign(S.curResId);
+}
+
+function openAdmAssign(id) {
+  const r = S.reservas.find(x => x.id === id);
+  if (!r) return;
+  S.curResId = id;
+  document.getElementById('adm-as-id').textContent = id;
+  document.getElementById('adm-as-msg').className = 'modal-msg';
+  fillAdmResAgSelect('adm-as-agence', r.agencyId || '');
+  openModal('ov-res-assign');
+}
+
+async function doAdmAssign() {
+  if (!S.curResId) return;
+  const agId = document.getElementById('adm-as-agence').value;
+  try {
+    const d = await api({ action: 'planb_editReserva', planbToken: S.token, reservationId: S.curResId, champs: { agencyId: agId } });
+    if (d.success) {
+      toast('🏢 Agence assignée', 'success');
+      const idx = S.reservas.findIndex(r => r.id === S.curResId);
+      if (idx !== -1) S.reservas[idx].agencyId = agId;
+      refreshAdminResaViews();
+      closeModal('ov-res-assign');
+    } else { if (d.sessionExpired) doLogout(); msg('adm-as-msg', '❌ ' + d.error, 'error'); }
+  } catch (e) { msg('adm-as-msg', '❌ ' + e.message, 'error'); }
+}
+
+async function openAdmHist(id) {
+  S.curResId = id;
+  document.getElementById('adm-h-id').textContent = id;
+  document.getElementById('adm-hist-list').innerHTML = '<div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>';
+  openModal('ov-res-hist');
+  try {
+    const d = await api({ action: 'getHistorico', planbToken: S.token, adminToken: S.token, reservationId: id });
+    if (!d.success) {
+      if (d.sessionExpired) doLogout();
+      document.getElementById('adm-hist-list').innerHTML = `<div style="padding:16px;color:var(--danger)">${d.error || 'Erreur'}</div>`;
+      return;
+    }
+    const rows = d.historique || [];
+    if (!rows.length) {
+      document.getElementById('adm-hist-list').innerHTML = '<div style="padding:16px;color:var(--ts)">Aucune entrée.</div>';
+      return;
+    }
+    const AL = { CRIACAO: '🆕 Création', EDICAO: '✏️ Édition', MUDAR_STATUT: '🔄 Statut', ATRIBUICAO: '🏢 Agence', PAGO: '💶 Paiement' };
+    document.getElementById('adm-hist-list').innerHTML = rows.map(x => `
+      <div class="hist-item">
+        <div><div class="hist-date">${x.date}</div><div class="hist-action">${AL[x.action] || x.action}</div>
+        ${x.champ ? `<div style="margin-top:4px"><span class="hist-old">${x.ancienneVal || '—'}</span> → <span class="hist-new">${x.nouvelleVal || '—'}</span></div>` : ''}
+        <div style="font-size:10px;color:var(--ts);margin-top:4px">${x.utilisateur || ''}</div></div>
+      </div>`).join('');
+  } catch (e) {
+    document.getElementById('adm-hist-list').innerHTML = `<div style="padding:16px;color:var(--danger)">${e.message}</div>`;
+  }
+}
+
+async function admPatchRes(champs, okMsg) {
+  if (!S.curResId) return;
+  try {
+    const d = await api({ action: 'planb_editReserva', planbToken: S.token, reservationId: S.curResId, champs });
+    if (d.success) {
+      toast(okMsg, 'success');
+      const idx = S.reservas.findIndex(r => r.id === S.curResId);
+      if (idx !== -1) Object.assign(S.reservas[idx], champs);
+      refreshAdminResaViews();
+      if (document.getElementById('ov-res-detail')?.classList.contains('open')) openAdmDetail(S.curResId);
+    } else { if (d.sessionExpired) doLogout(); toast('❌ ' + d.error, 'error'); }
+  } catch (e) { toast('❌ ' + e.message, 'error'); }
+}
+
+function admQuickRealizado() {
+  if (!S.curResId) return;
+  confirmDanger('Marquer réalisée', 'Confirmer le statut Realizado ?', () => admPatchRes({ statut: 'realizado' }, '🏁 Realizado'));
+}
+
+function admQuickPago() {
+  if (!S.curResId) return;
+  const r = S.reservas.find(x => x.id === S.curResId);
+  const newPay = (r && r.statutPaiement === 'payé') ? 'non_payé' : 'payé';
+  confirmDanger('Paiement', `Marquer comme ${newPay} ?`, () => admPatchRes({ statutPaiement: newPay }, '💶 Paiement mis à jour'));
+}
+
+function admCancelRes() {
+  if (!S.curResId) return;
+  confirmDanger('Annuler la réservation', `Annuler ${S.curResId} ?`, () => admPatchRes({ statut: 'cancelado' }, '❌ Annulée'));
+}
+
+function openResEdit(id) {
+  const r = S.reservas.find(x => x.id === id);
+  if (!r) return;
+  S.curResId = id;
+  closeModal('ov-res-detail');
+  document.getElementById('m-res-id').textContent = id;
+  document.getElementById('m-res-msg').className = 'modal-msg';
+  const fm = {
+    'ef-statut': r.statut, 'ef-prix': r.prixFinal,
+    'ef-nom': r.clientNom, 'ef-email': r.clientEmail,
+    'ef-tel': r.telephone, 'ef-ota': r.numReservaOta,
+    'ef-depart': r.pointDepart, 'ef-dest': r.destination,
+    'ef-date': r.dateTransfer, 'ef-heure': r.heureTransfer,
+    'ef-pax': r.personnes, 'ef-malas': r.malas,
+    'ef-vol': r.numVol, 'ef-room': r.numChambre,
+    'ef-paiement': r.statutPaiement,
+    'ef-comments': r.commentaires
+  };
+  for (const [key, val] of Object.entries(fm)) {
+    const el = document.getElementById(key);
+    if (el) el.value = val || '';
+  }
+  fillAdmResAgSelect('ef-agence', r.agencyId || '');
+  openModal('ov-res');
+}
+
+async function doSaveRes() {
+  if (!S.curResId) return;
+  const btn = document.getElementById('btn-save-res');
+  btn.disabled = true; btn.textContent = '⏳...';
+  const champs = {
+    statut: document.getElementById('ef-statut').value,
+    prixFinal: document.getElementById('ef-prix').value,
+    clientNom: document.getElementById('ef-nom').value.trim(),
+    clientEmail: document.getElementById('ef-email').value.trim(),
+    telephone: normaliserTelephonePourSauvegarde(document.getElementById('ef-tel').value),
+    numReservaOta: document.getElementById('ef-ota').value.trim(),
+    pointDepart: document.getElementById('ef-depart').value.trim(),
+    destination: document.getElementById('ef-dest').value.trim(),
+    dateTransfer: document.getElementById('ef-date').value,
+    heureTransfer: document.getElementById('ef-heure').value,
+    personnes: document.getElementById('ef-pax').value,
+    malas: document.getElementById('ef-malas').value,
+    numVol: document.getElementById('ef-vol').value.trim(),
+    numChambre: document.getElementById('ef-room').value.trim(),
+    agencyId: document.getElementById('ef-agence').value,
+    statutPaiement: document.getElementById('ef-paiement').value,
+    commentaires: document.getElementById('ef-comments').value.trim()
+  };
+  try {
+    const d = await api({ action: 'planb_editReserva', planbToken: S.token, reservationId: S.curResId, champs });
+    if (d.success) {
+      msg('m-res-msg', '✅ Réservation mise à jour (' + (d.modifications?.length || 0) + ' champ(s))', 'success');
+      toast('✅ Réservation sauvegardée', 'success');
+      const idx = S.reservas.findIndex(r => r.id === S.curResId);
+      if (idx !== -1) Object.assign(S.reservas[idx], champs);
+      refreshAdminResaViews();
+      setTimeout(() => closeModal('ov-res'), 1400);
+    } else { if (d.sessionExpired) doLogout(); msg('m-res-msg', '❌ ' + d.error, 'error'); }
+  } catch (e) { msg('m-res-msg', '❌ Erreur: ' + e.message, 'error'); }
+  finally { btn.disabled = false; btn.textContent = '💾 Sauvegarder'; }
+}
+
+async function deleteReserva() {
+  if (!S.curResId) return;
+  confirmDanger('Supprimer la réservation', `Supprimer définitivement ${S.curResId} ? Cette action est IRRÉVERSIBLE.`, async () => {
+    try {
+      const d = await api({ action: 'planb_deleteReserva', planbToken: S.token, reservationId: S.curResId });
+      if (d.success) {
+        toast('🗑 Réservation supprimée', 'warn');
+        S.reservas = S.reservas.filter(r => r.id !== S.curResId);
+        refreshAdminResaViews(); closeModal('ov-res');
+      } else { if (d.sessionExpired) doLogout(); msg('m-res-msg', '❌ ' + d.error, 'error'); }
+    } catch (e) { msg('m-res-msg', '❌ ' + e.message, 'error'); }
+  });
+}
+
+// ─────────────────────────────────────────────
+// AGENCES
+// ─────────────────────────────────────────────
+async function loadAgencias() {
+  document.getElementById('ag-table-wrap').innerHTML = '<div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>';
+  try {
+    const d = await api({ action: 'planb_getAgencias', planbToken: S.token });
+    if (!d.success) { if (d.sessionExpired) doLogout(); return; }
+    S.agencias = d.agencias || [];
+    if (!S.agencias.length) { document.getElementById('ag-table-wrap').innerHTML = '<div class="empty"><div class="empty-icon">🏢</div><div class="empty-title">Aucune agence</div></div>'; return; }
+
+    let html = `<table><thead><tr>
+      <th>ID</th><th>Nom</th><th>Email</th><th>Mot de passe</th>
+      <th>Méthode</th><th>Statut</th><th>Actions</th>
+    </tr></thead><tbody>`;
+
+    for (const a of S.agencias) {
+      const isAdmin = ['HOTEL_ADMIN', 'PLANB_ADMIN', 'MASTER_ADMIN'].includes(a.id);
+      html += `<tr>
+        <td class="mono">${a.id}</td>
+        <td class="bold">${a.nom}</td>
+        <td>${a.email || '—'}</td>
+        <td style="font-family:var(--mono);font-size:11px">${isAdmin ? '<span style="color:var(--ts)">— (config)</span>' : a.motDePasse}</td>
+        <td>${a.methodePaiement || '—'}</td>
+        <td>${isAdmin ? badge('master') : badge(a.statut)}</td>
+        <td><div style="display:flex;gap:3px">
+          <button class="btn btn-warn btn-sm" onclick="openAgenceModal('${a.id}')">✏️</button>
+          ${!isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteAgence('${a.id}')">🗑</button>` : ''}
+        </div></td>
+      </tr>`;
+    }
+    html += `</tbody></table>`;
+    document.getElementById('ag-table-wrap').innerHTML = html;
+  } catch (e) { document.getElementById('ag-table-wrap').innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">${e.message}</div></div>`; }
+}
+
+function openAgenceModal(id) {
+  const a = id ? S.agencias.find(x => x.id === id) : null;
+  document.getElementById('m-ag-title').textContent = a ? '✏️ Éditer — ' + a.id : '+ Nouvelle Agence';
+  document.getElementById('m-ag-msg').className = 'modal-msg';
+  document.getElementById('ag-id').value       = a?.id || '';
+  document.getElementById('ag-id').disabled    = !!a;
+  document.getElementById('ag-nom').value      = a?.nom || '';
+  document.getElementById('ag-email').value    = a?.email || '';
+  document.getElementById('ag-pass').value     = a?.motDePasse || '';
+  document.getElementById('ag-statut').value   = a?.statut || 'actif';
+  document.getElementById('ag-meth').value     = a?.methodePaiement || 'virement';
+  openModal('ov-ag');
+}
+
+async function doSaveAgencia() {
+  const agencia = {
+    id: document.getElementById('ag-id').value.trim(),
+    nom: document.getElementById('ag-nom').value.trim(),
+    email: document.getElementById('ag-email').value.trim(),
+    motDePasse: document.getElementById('ag-pass').value.trim(),
+    statut: document.getElementById('ag-statut').value,
+    methodePaiement: document.getElementById('ag-meth').value
+  };
+  if (!agencia.id) { msg('m-ag-msg', 'ID obligatoire', 'error'); return; }
+  try {
+    const d = await api({ action: 'planb_saveAgencia', planbToken: S.token, agencia });
+    if (d.success) { toast('✅ Agence sauvegardée', 'success'); closeModal('ov-ag'); loadAgencias(); }
+    else { if (d.sessionExpired) doLogout(); msg('m-ag-msg', '❌ ' + d.error, 'error'); }
+  } catch (e) { msg('m-ag-msg', '❌ ' + e.message, 'error'); }
+}
+
+async function deleteAgence(id) {
+  confirmDanger('Supprimer l\'agence', `Supprimer définitivement l'agence ${id} et tous ses accès ?`, async () => {
+    try {
+      const d = await api({ action: 'planb_deleteAgencia', planbToken: S.token, agencyId: id });
+      if (d.success) { toast('🗑 Agence supprimée', 'warn'); loadAgencias(); }
+      else { if (d.sessionExpired) doLogout(); toast('❌ ' + d.error, 'error'); }
+    } catch (e) { toast('❌ ' + e.message, 'error'); }
+  });
+}
+
+// ─────────────────────────────────────────────
+// PRIX
+// ─────────────────────────────────────────────
+async function loadPrices() {
+  document.getElementById('pr-table-wrap').innerHTML = '<div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>';
+  try {
+    const d = await api({ action: 'planb_getPrices', planbToken: S.token, adminToken: S.token, _t: Date.now() });
+    if (!d.success) { if (d.sessionExpired) doLogout(); return; }
+    S.prices = (d.prices || []).map((p, i) => {
+      if (!p.sheetRow) p.sheetRow = i + 2;
+      return p;
+    });
+    if (!S.prices.length) { document.getElementById('pr-table-wrap').innerHTML = '<div class="empty"><div class="empty-icon">💰</div><div class="empty-title">Aucun prix configuré</div></div>'; return; }
+
+    let html = `<table><thead><tr><th>De</th><th>Pour</th><th>Véhicule</th><th>Pax min</th><th>Pax max</th><th>Prix €</th><th>Actions</th></tr></thead><tbody>`;
+    for (let i = 0; i < S.prices.length; i++) {
+      const p = S.prices[i];
+      const pMin = p.paxMin != null && p.paxMin !== '' ? p.paxMin : '1';
+      const pMax = p.paxMax != null && p.paxMax !== '' ? p.paxMax : '99';
+      html += `<tr>
+        <td class="bold">${escHtml(p.de)}</td><td>${escHtml(p.pour)}</td>
+        <td>${escHtml(p.vehicule || 'Sedan')}</td>
+        <td>${escHtml(pMin)}</td><td>${escHtml(pMax)}</td>
+        <td><strong style="color:var(--gold)">${escHtml(p.prix)} €</strong></td>
+        <td><div style="display:flex;gap:3px">
+          <button class="btn btn-warn btn-sm" onclick="openPriceModalAt(${i})">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deletePriceAt(${i})">🗑</button>
+        </div></td>
+      </tr>`;
+    }
+    html += `</tbody></table>`;
+    document.getElementById('pr-table-wrap').innerHTML = html;
+  } catch (e) {}
+}
+
+function openPriceModal(p) {
+  const isNew = !p;
+  S.curPrIsNew = isNew;
+  S.curPriceSheetRow = isNew ? null : (p.sheetRow || null);
+  S.curPriceEdit = isNew ? null : {
+    de: p.de, pour: p.pour, vehicule: p.vehicule || 'Sedan',
+    paxMin: p.paxMin || '1', paxMax: p.paxMax || '99', sheetRow: p.sheetRow
+  };
+  document.getElementById('m-pr-title').textContent = isNew ? '+ Nouveau Prix' : '✏️ Éditer Prix';
+  document.getElementById('m-pr-msg').className = 'modal-msg';
+  document.getElementById('pr-de').value   = isNew ? '' : (p.de || '');
+  document.getElementById('pr-pour').value = isNew ? '' : (p.pour || '');
+  document.getElementById('pr-veh').value  = isNew ? 'Sedan' : (p.vehicule || 'Sedan');
+  document.getElementById('pr-pax-min').value = isNew ? '1' : (p.paxMin || '1');
+  document.getElementById('pr-pax-max').value = isNew ? '99' : (p.paxMax || '99');
+  document.getElementById('pr-prix').value = isNew ? '' : (p.prix || '');
+  openModal('ov-pr');
+}
+
+function openPriceModalAt(idx) {
+  const p = S.prices[idx];
+  if (!p) return;
+  S.curPriceRowIndex = idx;
+  if (!p.sheetRow) p.sheetRow = idx + 2;
+  openPriceModal(p);
+}
+
+async function doSavePrice() {
+  const price = {
+    de: document.getElementById('pr-de').value.trim(),
+    pour: document.getElementById('pr-pour').value.trim(),
+    vehicule: document.getElementById('pr-veh').value,
+    paxMin: document.getElementById('pr-pax-min').value || '1',
+    paxMax: document.getElementById('pr-pax-max').value || '99',
+    prix: document.getElementById('pr-prix').value
+  };
+  const pMin = parseFloat(price.paxMin) || 1;
+  const pMax = parseFloat(price.paxMax) || 99;
+  if (pMax < pMin) { msg('m-pr-msg', 'Pax max doit être ≥ pax min', 'error'); return; }
+  if (!price.de || !price.pour) { msg('m-pr-msg', 'De et Pour obligatoires', 'error'); return; }
+  const payload = { action: 'planb_savePrice', planbToken: S.token, price, isNew: !!S.curPrIsNew };
+  if (S.curPriceSheetRow) payload.sheetRow = S.curPriceSheetRow;
+  else if (S.curPriceRowIndex != null) payload.priceRowIndex = S.curPriceRowIndex;
+  if (S.curPriceEdit) {
+    payload.oldDe = S.curPriceEdit.de;
+    payload.oldPour = S.curPriceEdit.pour;
+    payload.oldVehicule = S.curPriceEdit.vehicule;
+    payload.oldPaxMin = S.curPriceEdit.paxMin;
+    payload.oldPaxMax = S.curPriceEdit.paxMax;
+  }
+  try {
+    const d = await api(payload);
+    if (d.success) {
+      const paxInfo = (d.paxMin != null && d.paxMax != null) ? ' (' + d.paxMin + '–' + d.paxMax + ' pax)' : '';
+      toast(d.warning ? '⚠️ ' + d.warning : '✅ Prix enregistré dans Sheets' + paxInfo, d.warning ? 'warn' : 'success');
+      closeModal('ov-pr');
+      S.curPriceEdit = null;
+      S.curPriceSheetRow = null;
+      S.curPriceRowIndex = null;
+      await loadPrices();
+      await fetchPricesForAuto();
+    }
+    else { if (d.sessionExpired) doLogout(); msg('m-pr-msg', '❌ ' + d.error, 'error'); }
+  } catch (e) { msg('m-pr-msg', '❌ ' + e.message, 'error'); }
+}
+
+function deletePriceAt(idx) {
+  const p = S.prices[idx];
+  if (!p) return;
+  const sheetRow = p.sheetRow || (idx + 2);
+  const pMin = p.paxMin != null && p.paxMin !== '' ? p.paxMin : '1';
+  const pMax = p.paxMax != null && p.paxMax !== '' ? p.paxMax : '99';
+  confirmDanger('Supprimer le prix', `Supprimer le tarif ${p.de} → ${p.pour} (${pMin}–${pMax} pax) ?`, async () => {
+    try {
+      const d = await api({
+        action: 'planb_deletePrice', planbToken: S.token,
+        sheetRow: sheetRow, de: p.de, pour: p.pour,
+        vehicule: p.vehicule || 'Sedan', paxMin: pMin, paxMax: pMax
+      });
+      if (d.success) { toast('🗑 Prix supprimé', 'warn'); loadPrices(); }
+      else { if (d.sessionExpired) doLogout(); toast('❌ ' + d.error, 'error'); }
+    } catch (e) { toast('❌ ' + e.message, 'error'); }
+  });
+}
+
+// ─────────────────────────────────────────────
+// PERMISSIONS
+// ─────────────────────────────────────────────
+async function loadPermissions() {
+  document.getElementById('perm-table-wrap').innerHTML = '<div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>';
+  try {
+    // Load agencies + permissions together
+    const [da, dp] = await Promise.all([
+      api({ action: 'planb_getAgencias', planbToken: S.token }),
+      api({ action: 'planb_getPermissions', planbToken: S.token })
+    ]);
+    if (!da.success) { if (da.sessionExpired) doLogout(); return; }
+    S.agencias   = da.agencias || [];
+    S.permissions = (dp.success ? dp.permissions : {}) || {};
+
+    const agencies = S.agencias.filter(a => !['HOTEL_ADMIN', 'PLANB_ADMIN', 'MASTER_ADMIN'].includes(a.id));
+    if (!agencies.length) {
+      document.getElementById('perm-table-wrap').innerHTML = '<div class="empty"><div class="empty-icon">🔐</div><div class="empty-title">Aucune agence à gérer</div></div>';
+      return;
+    }
+
+    let html = `<table>
+      <thead><tr>
+        <th>ID</th><th>Nom</th><th>Statut Compte</th>
+        <th style="text-align:center">Login</th>
+        <th style="text-align:center">Créer</th>
+        <th style="text-align:center">Modifier</th>
+        <th style="text-align:center">Annuler</th>
+        <th style="text-align:center">Voir Prix</th>
+        <th>Actions</th>
+      </tr></thead><tbody>`;
+
+    for (const a of agencies) {
+      const p = S.permissions[a.id] || { loginBloque: false, peutCreer: true, peutModifier: true, peutAnnuler: false, voirPrix: true };
+      const isBlocked = p.loginBloque || a.statut === 'inactif';
+      html += `<tr class="${isBlocked ? 'blocked-row' : ''}" id="perm-row-${a.id}">
+        <td class="mono">${a.id}</td>
+        <td class="bold">${a.nom}</td>
+        <td>${badge(isBlocked ? 'bloque' : 'actif')}</td>
+        <td style="text-align:center">
+          <label class="toggle" title="${p.loginBloque ? 'Login bloqué' : 'Login actif'}">
+            <input type="checkbox" id="perm-login-${a.id}" ${!p.loginBloque ? 'checked' : ''} onchange="onPermChange('${a.id}')">
+            <span class="toggle-slider"></span>
+          </label>
+        </td>
+        <td style="text-align:center"><input class="perm-check" type="checkbox" id="perm-creer-${a.id}" ${p.peutCreer ? 'checked' : ''}></td>
+        <td style="text-align:center"><input class="perm-check" type="checkbox" id="perm-modif-${a.id}" ${p.peutModifier ? 'checked' : ''}></td>
+        <td style="text-align:center"><input class="perm-check" type="checkbox" id="perm-annul-${a.id}" ${p.peutAnnuler ? 'checked' : ''}></td>
+        <td style="text-align:center"><input class="perm-check" type="checkbox" id="perm-prix-${a.id}" ${p.voirPrix ? 'checked' : ''}></td>
+        <td>
+          <button class="btn btn-danger btn-sm" onclick="quickBlockLogin('${a.id}',true)" title="Bloquer immédiatement">🚫</button>
+          <button class="btn btn-success btn-sm" onclick="quickBlockLogin('${a.id}',false)" title="Débloquer">✅</button>
+        </td>
+      </tr>`;
+    }
+    html += `</tbody></table>`;
+    document.getElementById('perm-table-wrap').innerHTML = html;
+  } catch (e) {
+    document.getElementById('perm-table-wrap').innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">${e.message}</div></div>`;
+  }
+}
+
+function onPermChange(agencyId) {
+  const loginCheck = document.getElementById('perm-login-' + agencyId);
+  const row = document.getElementById('perm-row-' + agencyId);
+  if (!loginCheck.checked) {
+    row.classList.add('blocked-row');
+  } else {
+    row.classList.remove('blocked-row');
+  }
+}
+
+async function quickBlockLogin(agencyId, block) {
+  const loginEl = document.getElementById('perm-login-' + agencyId);
+  if (loginEl) loginEl.checked = !block;
+  onPermChange(agencyId);
+  try {
+    const d = await api({ action: 'planb_blockLogin', planbToken: S.token, agencyId, bloque: block });
+    if (d.success) {
+      toast(block ? `🚫 ${agencyId} bloqué` : `✅ ${agencyId} débloqué`, block ? 'warn' : 'success');
+      // Update local
+      if (!S.permissions[agencyId]) S.permissions[agencyId] = {};
+      S.permissions[agencyId].loginBloque = block;
+    } else { if (d.sessionExpired) doLogout(); toast('❌ ' + d.error, 'error'); }
+  } catch (e) { toast('❌ ' + e.message, 'error'); }
+}
+
+async function saveAllPermissions() {
+  const agencies = S.agencias.filter(a => !['HOTEL_ADMIN', 'PLANB_ADMIN', 'MASTER_ADMIN'].includes(a.id));
+  const permissions = {};
+  for (const a of agencies) {
+    const loginEl = document.getElementById('perm-login-' + a.id);
+    if (!loginEl) continue;
+    permissions[a.id] = {
+      loginBloque:  !loginEl.checked,
+      peutCreer:    document.getElementById('perm-creer-' + a.id)?.checked ?? true,
+      peutModifier: document.getElementById('perm-modif-' + a.id)?.checked ?? true,
+      peutAnnuler:  document.getElementById('perm-annul-' + a.id)?.checked ?? false,
+      voirPrix:     document.getElementById('perm-prix-' + a.id)?.checked ?? true
+    };
+  }
+  try {
+    const d = await api({ action: 'planb_savePermissions', planbToken: S.token, permissions });
+    if (d.success) {
+      S.permissions = permissions;
+      toast('✅ Permissions sauvegardées', 'success');
+      // Update blocked count
+      const blocked = Object.values(permissions).filter(p => p.loginBloque).length;
+      const bEl = document.getElementById('nb-bloque');
+      if (bEl) { bEl.style.display = blocked > 0 ? 'inline' : 'none'; bEl.textContent = blocked; }
+    } else { if (d.sessionExpired) doLogout(); toast('❌ ' + d.error, 'error'); }
+  } catch (e) { toast('❌ ' + e.message, 'error'); }
+}
+
+async function blockAllLogins() {
+  confirmDanger('Bloquer TOUS les logins', 'Bloquer immédiatement TOUS les accès agences ? Aucune agence ne pourra se connecter.', async () => {
+    const agencies = S.agencias.filter(a => !['HOTEL_ADMIN', 'PLANB_ADMIN', 'MASTER_ADMIN'].includes(a.id));
+    for (const a of agencies) { const el = document.getElementById('perm-login-' + a.id); if (el) { el.checked = false; onPermChange(a.id); } }
+    await saveAllPermissions();
+    toast('🚫 Tous les logins ont été bloqués', 'error');
+  });
+}
+
+async function unblockAllLogins() {
+  const agencies = S.agencias.filter(a => !['HOTEL_ADMIN', 'PLANB_ADMIN', 'MASTER_ADMIN'].includes(a.id));
+  for (const a of agencies) { const el = document.getElementById('perm-login-' + a.id); if (el) { el.checked = true; onPermChange(a.id); } }
+  await saveAllPermissions();
+  toast('✅ Tous les logins ont été débloqués', 'success');
+}
+
+// ─────────────────────────────────────────────
+// SERVICES
+// ─────────────────────────────────────────────
+const DEFAULT_SERVICES = [
+  { id: 'portal_agences', nom: 'Portal Agences', desc: 'Permet aux agences de se connecter et créer des réservations', ico: '🌐', critique: true },
+  { id: 'nouvelles_reservations', nom: 'Nouvelles Réservations', desc: 'Autoriser la création de nouvelles réservations', ico: '📋', critique: false },
+  { id: 'notifications_email', nom: 'Notifications Email', desc: "Envoi automatique d'emails de confirmation", ico: '✉️', critique: false },
+  { id: 'modifications_client', nom: 'Modifications Client', desc: 'Permettre aux agences de modifier les réservations', ico: '✏️', critique: false },
+  { id: 'api_externe', nom: 'API Externe', desc: 'Accès via clé API pour intégrations tierces', ico: '🔌', critique: false },
+  { id: 'mode_lecture', nom: 'Mode Lecture Seule', desc: 'Force toutes les agences en lecture seule (aucune modification)', ico: '👁', critique: true }
+];
+
+async function loadServices() {
+  try {
+    const d = await api({ action: 'planb_getServices', planbToken: S.token });
+    S.services = d.success ? (d.services || []) : DEFAULT_SERVICES.map(s => ({ ...s, actif: !['api_externe', 'mode_lecture'].includes(s.id) }));
+    renderServices();
+  } catch (e) {
+    S.services = DEFAULT_SERVICES.map(s => ({ ...s, actif: !['api_externe', 'mode_lecture'].includes(s.id) }));
+    renderServices();
+  }
+}
+
+function renderServices() {
+  const grid = document.getElementById('services-grid');
+  if (!S.services.length) { grid.innerHTML = '<div class="empty">Aucun service configuré.</div>'; return; }
+
+  let html = '';
+  for (const svc of S.services) {
+    const cls = svc.actif ? (svc.critique ? 'service-card active' : 'service-card active') : (svc.critique && !svc.actif ? 'service-card critical-off' : 'service-card inactive');
+    html += `<div class="${cls}" id="svc-card-${svc.id}">
+      <div class="service-card-header">
+        <span class="service-card-ico">${svc.ico || '⚙️'}</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="service-status-dot ${svc.actif ? 'on' : 'off'}"></div>
+          <span style="font-size:10px;font-weight:700;color:${svc.actif ? 'var(--success)' : 'var(--ts)'}">
+            ${svc.actif ? 'ACTIF' : 'INACTIF'}
+          </span>
+        </div>
+      </div>
+      <div class="service-card-name">${svc.nom}${svc.critique ? ' <span style="font-size:9px;color:var(--danger);font-weight:700">CRITIQUE</span>' : ''}</div>
+      <div class="service-card-desc">${svc.desc}</div>
+      <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between">
+        <label class="toggle-wrap">
+          <label class="toggle">
+            <input type="checkbox" ${svc.actif ? 'checked' : ''} onchange="toggleService('${svc.id}',this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="toggle-label">${svc.actif ? 'Désactiver' : 'Activer'}</span>
+        </label>
+      </div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+
+  // Update overview
+  const active = S.services.filter(s => s.actif).length;
+  const el = document.getElementById('ov-services');
+  if (el) el.textContent = `${active}/${S.services.length} actifs`;
+}
+
+async function toggleService(serviceId, newState) {
+  const svc = S.services.find(s => s.id === serviceId);
+  if (!svc) return;
+
+  if (svc.critique && !newState) {
+    // Ask confirmation for critical services being turned off
+    const check = document.querySelector(`#svc-card-${serviceId} input[type=checkbox]`);
+    if (check) check.checked = true; // Reset while confirming
+    confirmDanger(
+      'Désactiver service critique',
+      `Désactiver "${svc.nom}" peut interrompre l'accès aux agences ou bloquer les réservations. Continuer ?`,
+      async () => { await applyServiceToggle(serviceId, false); }
+    );
+    return;
+  }
+
+  await applyServiceToggle(serviceId, newState);
+}
+
+async function applyServiceToggle(serviceId, newState) {
+  try {
+    const d = await api({ action: 'planb_saveService', planbToken: S.token, serviceId, actif: newState });
+    if (d.success || DEMO_MODE) {
+      const svc = S.services.find(s => s.id === serviceId);
+      if (svc) svc.actif = newState;
+      const logEntry = `${new Date().toLocaleTimeString('fr-FR')} — ${svc?.nom || serviceId} : ${newState ? '🟢 Activé' : '🔴 Désactivé'}`;
+      S.servicesLog.unshift(logEntry);
+      document.getElementById('services-log').innerHTML = S.servicesLog.slice(0, 10).map(l => `<div style="padding:4px 0;border-bottom:1px solid var(--border);font-size:11px">${l}</div>`).join('');
+      renderServices();
+      toast(`${newState ? '✅' : '🔴'} ${svc?.nom} ${newState ? 'activé' : 'désactivé'}`, newState ? 'success' : 'warn');
+    } else { if (d.sessionExpired) doLogout(); toast('❌ ' + d.error, 'error'); renderServices(); }
+  } catch (e) { toast('❌ ' + e.message, 'error'); renderServices(); }
+}
+
+// ─────────────────────────────────────────────
+// EMAIL TEMPLATES
+// ─────────────────────────────────────────────
+async function loadTemplates() {
+  try {
+    const d = await api({ action: 'planb_getEmailTemplates', planbToken: S.token, adminToken: S.token });
+    if (!d.success) { if (d.sessionExpired) doLogout(); return; }
+    S.templates = {};
+    (d.templates || []).forEach(t => { S.templates[t.lang.toUpperCase()] = t; });
+    loadTplEditor();
+  } catch (e) {}
+}
+
+function loadTplEditor() {
+  const lang = document.getElementById('tpl-lang-sel')?.value || 'PT';
+  const tpl  = S.templates[lang] || { sujet: '', messageHtml: '' };
+  document.getElementById('tpl-sujet').value = tpl.sujet || '';
+  document.getElementById('tpl-body').value  = tpl.messageHtml || '';
+}
+
+async function saveTpl() {
+  const lang = document.getElementById('tpl-lang-sel').value;
+  const template = { lang, sujet: document.getElementById('tpl-sujet').value.trim(), messageHtml: document.getElementById('tpl-body').value };
+  try {
+    const d = await api({ action: 'planb_saveEmailTemplate', planbToken: S.token, template });
+    if (d.success) { S.templates[lang] = template; toast('✅ Template ' + lang + ' sauvegardé', 'success'); }
+    else { if (d.sessionExpired) doLogout(); toast('❌ ' + d.error, 'error'); }
+  } catch (e) { toast('❌ ' + e.message, 'error'); }
+}
+
+function previewTpl() {
+  const body = document.getElementById('tpl-body').value;
+  document.getElementById('preview-frame').srcdoc = body || '<p style="padding:20px;color:#666">Aucun contenu.</p>';
+  openModal('ov-preview');
+}
+
+function insertVar(v) {
+  const ta = document.getElementById('tpl-body');
+  const pos = ta.selectionStart;
+  ta.value = ta.value.slice(0, pos) + v + ta.value.slice(ta.selectionEnd);
+  ta.selectionStart = ta.selectionEnd = pos + v.length;
+  ta.focus();
+}
+
+// ─────────────────────────────────────────────
+// LOGS
+// ─────────────────────────────────────────────
+async function loadLogs() {
+  document.getElementById('log-list').innerHTML = '<div class="loader"><div class="loader-ring"></div><p>Chargement...</p></div>';
+  try {
+    const d = await api({ action: 'planb_getLogs', planbToken: S.token, adminToken: S.token, limit: 500 });
+    if (!d.success) { if (d.sessionExpired) doLogout(); return; }
+    S.logs = d.logs || [];
+    renderLogs();
+  } catch (e) {}
+}
+
+function renderLogs() {
+  const search = document.getElementById('log-search')?.value.toLowerCase() || '';
+  const filter = document.getElementById('log-filter')?.value || '';
+  let data = S.logs;
+  if (search) data = data.filter(l => (l.action + l.utilisateur + l.details + l.date).toLowerCase().includes(search));
+  if (filter) data = data.filter(l => l.action.toUpperCase().includes(filter));
+
+  if (!data.length) { document.getElementById('log-list').innerHTML = '<div style="padding:20px;text-align:center;color:var(--ts);font-size:12px">Aucun log disponible.</div>'; return; }
+
+  const html = data.map(l => {
+    let det = '';
+    try { const o = JSON.parse(l.details); det = Object.entries(o).map(([k, v]) => `${k}=${v}`).join(' | '); } catch (e) { det = l.details; }
+    return `<div class="log-item">
+      <span class="log-date">${l.date}</span>
+      <span class="log-action">${l.action}</span>
+      <span class="log-user">${l.utilisateur}</span>
+      <span class="log-details" title="${det}">${det}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('log-list').innerHTML = html;
+}
+
+async function clearLogsConfirm() {
+  confirmDanger('Effacer les logs', 'Effacer TOUS les logs système ? Cette action est irréversible.', async () => {
+    try {
+      const d = await api({ action: 'planb_clearLogs', planbToken: S.token });
+      if (d.success) { toast('🗑 Logs effacés', 'warn'); S.logs = []; renderLogs(); }
+      else { if (d.sessionExpired) doLogout(); toast('❌ ' + d.error, 'error'); }
+    } catch (e) { toast('❌ ' + e.message, 'error'); }
+  });
+}
+
+// ─────────────────────────────────────────────
+// BACKUP / IMPORT
+// ─────────────────────────────────────────────
+async function doExportBase() {
+  toast('⏳ Export en cours...', 'info');
+  try {
+    const d = await api({ action: 'planb_exportBase', planbToken: S.token });
+    if (!d.success) { if (d.sessionExpired) doLogout(); toast('❌ ' + d.error, 'error'); return; }
+    const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = 'NL_ERP_BACKUP_' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
+    URL.revokeObjectURL(url);
+    toast('✅ Backup JSON téléchargé (' + d.totalRes + ' réservations)', 'success');
+  } catch (e) { toast('❌ ' + e.message, 'error'); }
+}
+
+async function doImport() {
+  const sheet = document.getElementById('import-sheet').value;
+  const raw   = document.getElementById('import-data').value.trim();
+  if (!raw) { toast('Coller les données JSON à importer', 'error'); return; }
+  let rows;
+  try { rows = JSON.parse(raw); } catch (e) { toast('JSON invalide : ' + e.message, 'error'); return; }
+  if (!Array.isArray(rows)) { toast("Format attendu : tableau de tableaux [['col1',...],...}", 'error'); return; }
+  confirmDanger('Import de données', `Importer ${rows.length} ligne(s) dans "${sheet}" ? Les données existantes seront REMPLACÉES.`, async () => {
+    try {
+      const d = await api({ action: 'planb_importBase', planbToken: S.token, sheetName: sheet, rows });
+      if (d.success) { toast('✅ Import OK : ' + d.imported + ' lignes dans ' + sheet, 'success'); document.getElementById('import-data').value = ''; }
+      else { if (d.sessionExpired) doLogout(); toast('❌ ' + d.error, 'error'); }
+    } catch (e) { toast('❌ ' + e.message, 'error'); }
+  });
+}
+
+// ─────────────────────────────────────────────
+// EXPORT CSV
+// ─────────────────────────────────────────────
+function exportResCSV() {
+  if (!S.reservas.length) { toast('Charger les réservations d\'abord', 'error'); return; }
+  const hdrs = ['ID','Statut','Client','Email','Tél','Réf.OTA','Date','Heure','Départ','Destination','Pax','Malas','Vol','Chambre','Prix','Agence','Paiement','Commentaires'];
+  const rows = S.reservas.map(r => [r.id,r.statut,r.clientNom,r.clientEmail,r.telephone,r.numReservaOta,fmtDate(r.dateTransfer),r.heureTransfer,r.pointDepart,r.destination,r.personnes,r.malas,r.numVol,r.numChambre,r.prixFinal?r.prixFinal+'€':'',r.agencyId,r.statutPaiement,r.commentaires]);
+  const csv = [hdrs, ...rows].map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+  download('\uFEFF' + csv, 'NL_RESERVATIONS_' + new Date().toISOString().slice(0, 10) + '.csv', 'text/csv;charset=utf-8;');
+  toast('📥 CSV exporté', 'success');
+}
+
+// ─────────────────────────────────────────────
+// EXPORT PDF (jsPDF)
+// ─────────────────────────────────────────────
+async function exportPDF() {
+  if (!S.reservas.length) {
+    // Try loading first
+    await loadReservas();
+    if (!S.reservas.length) { toast('Aucune réservation à exporter', 'error'); return; }
+  }
+
+  toast('⏳ Génération du PDF...', 'info');
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+    let data = [...S.reservas];
+
+    // Date filter
+    if (document.getElementById('pdf-opt-date').checked) {
+      const from = document.getElementById('pdf-date-from').value;
+      const to   = document.getElementById('pdf-date-to').value;
+      if (from) data = data.filter(r => r.dateTransfer >= from);
+      if (to)   data = data.filter(r => r.dateTransfer <= to);
+    }
+
+    // Status filter
+    if (document.getElementById('pdf-opt-statut').checked) {
+      const st = document.getElementById('pdf-statut').value;
+      if (st) data = data.filter(r => r.statut === st);
+    }
+
+    const withHeader = document.getElementById('pdf-opt-header').checked;
+    const withStats  = document.getElementById('pdf-opt-stats').checked;
+    const dateStr    = new Date().toLocaleDateString('fr-FR');
+
+    // HEADER
+    if (withHeader) {
+      doc.setFillColor(13, 33, 55);
+      doc.rect(0, 0, 297, 22, 'F');
+      doc.setTextColor(201, 168, 76);
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text('NH COLLECTION LISBOA LIBERDADE', 14, 9);
+      doc.setFontSize(9);
+      doc.setTextColor(148, 163, 184);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Rapport des Transferts', 14, 15);
+      doc.setTextColor(255,255,255);
+      doc.text('Généré le ' + dateStr + ' · ' + data.length + ' réservation(s)', 200, 9);
+      doc.text('Compte Master — Confidentiel', 200, 15);
+    }
+
+    // STATS
+    if (withStats) {
+      const y = withHeader ? 30 : 10;
+      const stats = {
+        total: data.length,
+        pend: data.filter(r => r.statut === 'pendente').length,
+        conf: data.filter(r => r.statut === 'confirmado').length,
+        canc: data.filter(r => r.statut === 'cancelado').length,
+        real: data.filter(r => r.statut === 'realizado').length,
+        ca  : data.reduce((acc, r) => acc + (parseFloat(r.prixFinal) || 0), 0)
+      };
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      const statItems = [
+        ['Total', stats.total],['Pendentes', stats.pend],['Confirmados', stats.conf],
+        ['Cancelados', stats.canc],['Realizados', stats.real],['C.A.', stats.ca.toFixed(2) + '€']
+      ];
+      statItems.forEach(([k, v], i) => {
+        const x = 14 + i * 47;
+        doc.setFillColor(28, 35, 51);
+        doc.roundedRect(x, y, 44, 16, 2, 2, 'F');
+        doc.setTextColor(201, 168, 76);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text(String(v), x + 22, y + 8, { align: 'center' });
+        doc.setTextColor(100, 116, 139);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7);
+        doc.text(k.toUpperCase(), x + 22, y + 13, { align: 'center' });
+      });
+    }
+
+    // TABLE
+    const startY = withHeader ? (withStats ? 56 : 28) : (withStats ? 36 : 10);
+    const tableData = data.map(r => [
+      r.id, r.clientNom || '—', fmtDate(r.dateTransfer), r.heureTransfer || '—',
+      (r.pointDepart || '').substring(0, 20), (r.destination || '').substring(0, 20),
+      r.personnes || '—', r.agencyId || '—',
+      r.prixFinal ? r.prixFinal + '€' : '—',
+      { pendente: 'PENDENTE', confirmado: 'CONFIRM.', cancelado: 'CANCELADO', realizado: 'REALIZADO' }[r.statut] || r.statut,
+      { payé: 'PAYÉ', non_payé: 'NON PAYÉ', remboursé: 'REMB.' }[r.statutPaiement] || '—'
+    ]);
+
+    doc.autoTable({
+      startY,
+      head: [['ID', 'Client', 'Date', 'H.', 'Départ', 'Destination', 'Pax', 'Agence', 'Prix', 'Statut', 'Paiement']],
+      body: tableData,
+      styles: { fontSize: 7, cellPadding: 2, textColor: [148, 163, 184], lineColor: [42, 51, 71], lineWidth: 0.1 },
+      headStyles: { fillColor: [34, 40, 64], textColor: [201, 168, 76], fontSize: 7, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [22, 27, 39] },
+      bodyStyles: { fillColor: [28, 35, 51] },
+      columnStyles: {
+        0: { textColor: [96, 165, 250], fontStyle: 'bold' },
+        1: { textColor: [226, 232, 240], fontStyle: 'bold' },
+        8: { textColor: [201, 168, 76], fontStyle: 'bold' },
+        9: { halign: 'center' }, 10: { halign: 'center' }
+      },
+      didDrawCell: (cellData) => {
+        if (cellData.section === 'body' && cellData.column.index === 9) {
+          const val = cellData.cell.text[0];
+          const colors = { PENDENTE: [251,191,36], 'CONFIRM.': [52,211,153], CANCELADO: [248,113,113], REALIZADO: [96,165,250] };
+          const c = colors[val];
+          if (c) {
+            doc.setTextColor(c[0], c[1], c[2]);
+            doc.setFontSize(6);
+            doc.text(val, cellData.cell.x + cellData.cell.width / 2, cellData.cell.y + cellData.cell.height / 2 + 1, { align: 'center' });
+          }
+        }
+      }
+    });
+
+    // Footer
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(7);
+      doc.setTextColor(71, 85, 105);
+      doc.text('NH Collection Lisboa Liberdade — Document confidentiel — Page ' + i + '/' + pageCount, 148.5, 205, { align: 'center' });
+    }
+
+    doc.save('NL_Rapport_' + new Date().toISOString().slice(0, 10) + '.pdf');
+    toast('✅ PDF généré (' + data.length + ' réservations)', 'success');
+  } catch (e) { toast('❌ Erreur PDF: ' + e.message, 'error'); console.error(e); }
+}
+
+async function quickExportResPDF() {
+  document.getElementById('pdf-opt-date').checked = false;
+  document.getElementById('pdf-opt-statut').checked = false;
+  await exportPDF();
+}
+
+async function exportLogsPDF() {
+  if (!S.logs.length) { toast('Aucun log à exporter', 'error'); return; }
+  toast('⏳ Génération du PDF logs...', 'info');
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    doc.setFillColor(13, 33, 55);
+    doc.rect(0, 0, 297, 18, 'F');
+    doc.setTextColor(201, 168, 76);
+    doc.setFontSize(12); doc.setFont('helvetica', 'bold');
+    doc.text('NH Liberdade — LOGS SYSTÈME', 14, 8);
+    doc.setTextColor(148, 163, 184); doc.setFontSize(8); doc.setFont('helvetica', 'normal');
+    doc.text('Exporté le ' + new Date().toLocaleString('fr-FR') + ' — ' + S.logs.length + ' entrées', 14, 14);
+
+    const tableData = S.logs.slice(0, 500).map(l => {
+      let det = '';
+      try { det = Object.entries(JSON.parse(l.details)).map(([k, v]) => k + '=' + v).join(' | '); } catch (e) { det = l.details; }
+      return [l.date, l.action, l.utilisateur, (det || '').substring(0, 60)];
+    });
+    doc.autoTable({
+      startY: 24,
+      head: [['Date/Heure', 'Action', 'Utilisateur', 'Détails']],
+      body: tableData,
+      styles: { fontSize: 7, cellPadding: 2, textColor: [148, 163, 184] },
+      headStyles: { fillColor: [34, 40, 64], textColor: [201, 168, 76], fontSize: 7, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [22, 27, 39] },
+      bodyStyles: { fillColor: [28, 35, 51] },
+      columnStyles: { 1: { textColor: [96, 165, 250] }, 2: { textColor: [251, 191, 36] } }
+    });
+    doc.save('NL_Logs_' + new Date().toISOString().slice(0, 10) + '.pdf');
+    toast('✅ Logs PDF généré', 'success');
+  } catch (e) { toast('❌ Erreur PDF: ' + e.message, 'error'); }
+}
+
+// ─────────────────────────────────────────────
+// EXPORT EXCEL (SheetJS)
+// ─────────────────────────────────────────────
+async function exportExcel() {
+  toast('⏳ Génération du fichier Excel...', 'info');
+  try {
+    const wb = XLSX.utils.book_new();
+    const dateStr = new Date().toLocaleDateString('fr-FR');
+
+    // Sheet RESERVATIONS
+    if (document.getElementById('xl-res').checked && S.reservas.length) {
+      const hdrs = ['ID','Statut','Client','Email','Téléphone','Réf OTA','Date','Heure','Départ','Destination','Pax','Malas','Vol','Chambre','Prix €','Agence','Paiement','Commentaires'];
+      const rows = S.reservas.map(r => [r.id,r.statut,r.clientNom,r.clientEmail,r.telephone,r.numReservaOta,r.dateTransfer,r.heureTransfer,r.pointDepart,r.destination,r.personnes,r.malas,r.numVol,r.numChambre,r.prixFinal||'',r.agencyId,r.statutPaiement,r.commentaires]);
+      const ws = XLSX.utils.aoa_to_sheet([hdrs, ...rows]);
+      ws['!cols'] = [14,12,20,25,14,14,10,8,25,25,5,5,10,10,8,12,12,30].map(w => ({ wch: w }));
+      XLSX.utils.book_append_sheet(wb, ws, 'Réservations');
+    }
+
+    // Sheet AGENCIES
+    if (document.getElementById('xl-ag').checked && S.agencias.length) {
+      const hdrs = ['ID','Nom','Email','Mot de passe','Statut','Méthode paiement'];
+      const rows = S.agencias.map(a => [a.id,a.nom,a.email,a.motDePasse,a.statut,a.methodePaiement]);
+      const ws = XLSX.utils.aoa_to_sheet([hdrs, ...rows]);
+      XLSX.utils.book_append_sheet(wb, ws, 'Agences');
+    }
+
+    // Sheet PRICES
+    if (document.getElementById('xl-pr').checked && S.prices.length) {
+      const hdrs = ['De','Pour','Véhicule','Prix €'];
+      const rows = S.prices.map(p => [p.de,p.pour,p.vehicule,p.prix]);
+      const ws = XLSX.utils.aoa_to_sheet([hdrs, ...rows]);
+      XLSX.utils.book_append_sheet(wb, ws, 'Prix');
+    }
+
+    // Sheet STATS
+    if (document.getElementById('xl-stats').checked) {
+      const res = S.reservas;
+      const ca  = res.reduce((a, r) => a + (parseFloat(r.prixFinal) || 0), 0);
+      const statsData = [
+        ['Statistiques Globales', '', ''],
+        ['Généré le', dateStr, ''],
+        ['', '', ''],
+        ['Indicateur', 'Valeur', ''],
+        ['Total Réservations', res.length, ''],
+        ['Pendentes',   res.filter(r => r.statut === 'pendente').length, ''],
+        ['Confirmadas', res.filter(r => r.statut === 'confirmado').length, ''],
+        ['Canceladas',  res.filter(r => r.statut === 'cancelado').length, ''],
+        ['Realizadas',  res.filter(r => r.statut === 'realizado').length, ''],
+        ['', '', ''],
+        ['Chiffre d\'Affaires Total', ca.toFixed(2) + ' €', ''],
+        ['Payées', res.filter(r => r.statutPaiement === 'payé').length, ''],
+        ['Non payées', res.filter(r => r.statutPaiement === 'non_payé').length, ''],
+        ['', '', ''],
+        ['Agences actives', S.agencias.filter(a => a.statut === 'actif').length, ''],
+        ['Total Agences', S.agencias.length, '']
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(statsData);
+      ws['!cols'] = [30, 20, 10].map(w => ({ wch: w }));
+      XLSX.utils.book_append_sheet(wb, ws, 'Statistiques');
+    }
+
+    // Sheet LOGS
+    if (document.getElementById('xl-logs').checked && S.logs.length) {
+      const hdrs = ['Date/Heure','Action','Utilisateur','Détails'];
+      const rows = S.logs.map(l => [l.date, l.action, l.utilisateur, l.details]);
+      const ws = XLSX.utils.aoa_to_sheet([hdrs, ...rows]);
+      ws['!cols'] = [20, 30, 20, 60].map(w => ({ wch: w }));
+      XLSX.utils.book_append_sheet(wb, ws, 'Logs');
+    }
+
+    if (wb.SheetNames.length === 0) { toast('Sélectionner au moins une feuille', 'error'); return; }
+
+    const filename = 'NL_Export_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+    XLSX.writeFile(wb, filename);
+    toast('✅ Excel généré (' + wb.SheetNames.length + ' feuille(s))', 'success');
+  } catch (e) { toast('❌ Erreur Excel: ' + e.message, 'error'); console.error(e); }
+}
+
+async function exportMonthlyReport() {
+  const month = document.getElementById('report-month').value;
+  if (!month) { toast('Sélectionner un mois', 'error'); return; }
+
+  // Make sure reservations are loaded
+  if (!S.reservas.length) await loadReservas();
+
+  const [year, mon] = month.split('-');
+  const data = S.reservas.filter(r => r.dateTransfer && r.dateTransfer.startsWith(month));
+
+  if (!data.length) { toast(`Aucune réservation en ${mon}/${year}`, 'warn'); return; }
+
+  toast('⏳ Génération du rapport mensuel...', 'info');
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const mois = ['', 'Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+    const titre = `Rapport ${mois[parseInt(mon)]} ${year}`;
+
+    // Cover header
+    doc.setFillColor(13, 33, 55);
+    doc.rect(0, 0, 210, 50, 'F');
+    doc.setTextColor(201, 168, 76);
+    doc.setFontSize(20); doc.setFont('helvetica', 'bold');
+    doc.text('NH Liberdade', 105, 18, { align: 'center' });
+    doc.setFontSize(11); doc.setTextColor(148, 163, 184);
+    doc.setFont('helvetica', 'normal');
+    doc.text('NH Collection Lisboa Liberdade — Transfer Service', 105, 26, { align: 'center' });
+    doc.setTextColor(226, 232, 240); doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+    doc.text(titre.toUpperCase(), 105, 40, { align: 'center' });
+
+    // KPIs
+    const ca = data.reduce((a, r) => a + (parseFloat(r.prixFinal) || 0), 0);
+    const kpis = [
+      { label: 'Total', val: data.length, color: [201, 168, 76] },
+      { label: 'Confirmés', val: data.filter(r => r.statut === 'confirmado').length, color: [52, 211, 153] },
+      { label: 'Annulés', val: data.filter(r => r.statut === 'cancelado').length, color: [248, 113, 113] },
+      { label: 'C.A.', val: ca.toFixed(0) + '€', color: [96, 165, 250] }
+    ];
+    kpis.forEach((k, i) => {
+      const x = 14 + i * 46;
+      doc.setFillColor(28, 35, 51);
+      doc.roundedRect(x, 58, 42, 20, 2, 2, 'F');
+      doc.setTextColor(...k.color); doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+      doc.text(String(k.val), x + 21, 67, { align: 'center' });
+      doc.setTextColor(100, 116, 139); doc.setFontSize(7); doc.setFont('helvetica', 'normal');
+      doc.text(k.label.toUpperCase(), x + 21, 73, { align: 'center' });
+    });
+
+    // By agency table
+    if (document.getElementById('rm-by-agency').checked) {
+      const byAg = {};
+      data.forEach(r => { const ag = r.agencyId || 'Direct'; byAg[ag] = (byAg[ag] || 0) + 1; });
+      const agRows = Object.entries(byAg).sort((a, b) => b[1] - a[1]).map(([ag, cnt]) => [ag, cnt, Math.round(cnt / data.length * 100) + '%']);
+      doc.setTextColor(201, 168, 76); doc.setFontSize(10); doc.setFont('helvetica', 'bold');
+      doc.text('Réservations par Agence', 14, 92);
+      doc.autoTable({ startY: 96, head: [['Agence', 'Réservations', '% Total']], body: agRows, styles: { fontSize: 8, textColor: [148, 163, 184] }, headStyles: { fillColor: [34, 40, 64], textColor: [201, 168, 76] }, alternateRowStyles: { fillColor: [22, 27, 39] }, bodyStyles: { fillColor: [28, 35, 51] }, tableWidth: 'auto', margin: { left: 14, right: 14 } });
+    }
+
+    // Top destinations
+    if (document.getElementById('rm-top').checked) {
+      const dest = {};
+      data.forEach(r => { const d = r.destination || '—'; dest[d] = (dest[d] || 0) + 1; });
+      const destRows = Object.entries(dest).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([d, c]) => [d, c]);
+      const curY = doc.autoTable.previous.finalY + 14;
+      doc.setTextColor(201, 168, 76); doc.setFontSize(10); doc.setFont('helvetica', 'bold');
+      doc.text('Top Destinations', 14, curY);
+      doc.autoTable({ startY: curY + 4, head: [['Destination', 'Fréquence']], body: destRows, styles: { fontSize: 8, textColor: [148, 163, 184] }, headStyles: { fillColor: [34, 40, 64], textColor: [201, 168, 76] }, alternateRowStyles: { fillColor: [22, 27, 39] }, bodyStyles: { fillColor: [28, 35, 51] }, tableWidth: 'auto', margin: { left: 14, right: 14 } });
+    }
+
+    // Footer
+    doc.setFontSize(7); doc.setTextColor(71, 85, 105);
+    doc.text('NH Collection Lisboa Liberdade — Document confidentiel — Compte Master', 105, 290, { align: 'center' });
+
+    doc.save(`NL_Rapport_${year}_${mon}.pdf`);
+    toast('✅ Rapport mensuel généré', 'success');
+  } catch (e) { toast('❌ Erreur: ' + e.message, 'error'); console.error(e); }
+}
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+function download(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─────────────────────────────────────────────
+// DEMO API
+// ─────────────────────────────────────────────
+let DEMO_PRICES_MUTABLE = null;
+
+function getDemoPricesStore() {
+  if (!DEMO_PRICES_MUTABLE) {
+    DEMO_PRICES_MUTABLE = [
+      { de:'NH Collection Lisboa Liberdade', pour:'Lisbon Airport', vehicule:'Sedan', prix:'35', paxMin:'1', paxMax:'3' },
+      { de:'NH Collection Lisboa Liberdade', pour:'Lisbon Airport', vehicule:'Van', prix:'55', paxMin:'4', paxMax:'7' },
+      { de:'Lisbon Airport', pour:'NH Collection Lisboa Liberdade', vehicule:'Sedan', prix:'35', paxMin:'1', paxMax:'3' },
+      { de:'Lisbon Airport', pour:'NH Collection Lisboa Liberdade', vehicule:'Van', prix:'55', paxMin:'4', paxMax:'7' },
+      { de:'NH Collection Lisboa Liberdade', pour:'Gare do Oriente', vehicule:'Sedan', prix:'20', paxMin:'1', paxMax:'8' },
+      { de:'NH Collection Lisboa Liberdade', pour:'Cascais', vehicule:'Van', prix:'55', paxMin:'1', paxMax:'7' }
+    ];
+  }
+  return DEMO_PRICES_MUTABLE.map((row, i) => ({ ...row, sheetRow: i + 2 }));
+}
+
+function demoApi(p) {
+  const DEMO_RES = [
+    { id:'NHC-2601-11001', statut:'pendente', clientNom:'Maria Silva', clientEmail:'maria@email.com', telephone:'+351912345678', numReservaOta:'BKG-88392', origineType:'airport', pointDepart:'Lisbon Airport', destination:'NH Collection Lisboa Liberdade', dateTransfer: new Date().toISOString().slice(0,10), heureTransfer:'14:30', personnes:'2', malas:'2', numVol:'TP234', numChambre:'', prixFinal:'35', agencyId:'AGN001', statutPaiement:'non_payé', commentaires:'', nonAttribuee: true },
+    { id:'NHC-2601-11002', statut:'confirmado', clientNom:'John Smith', clientEmail:'john@email.com', telephone:'+44780012345', numReservaOta:'BKG-77123', origineType:'hotel', pointDepart:'NH Collection Lisboa Liberdade', destination:'Lisbon Airport', dateTransfer: new Date().toISOString().slice(0,10), heureTransfer:'08:00', personnes:'3', malas:'4', numVol:'', numChambre:'105', prixFinal:'35', agencyId:'AGN001', statutPaiement:'payé', commentaires:'Early checkout', nonAttribuee: false },
+    { id:'NHC-2601-11003', statut:'realizado', clientNom:'Sophie Dupont', clientEmail:'sophie@email.fr', telephone:'+33612345678', numReservaOta:'BKG-99001', origineType:'airport', pointDepart:'Lisbon Airport', destination:'NH Collection Lisboa Liberdade', dateTransfer: new Date().toISOString().slice(0,10), heureTransfer:'18:00', personnes:'1', malas:'1', numVol:'AF321', numChambre:'', prixFinal:'35', agencyId:'AGN002', statutPaiement:'payé', commentaires:'VIP', nonAttribuee: false },
+    { id:'NHC-2601-11004', statut:'cancelado', clientNom:'Marco Rossi', clientEmail:'marco@email.it', telephone:'+39312345678', numReservaOta:'BKG-55432', origineType:'hotel', pointDepart:'NH Collection Lisboa Liberdade', destination:'Gare do Oriente', dateTransfer: new Date().toISOString().slice(0,10), heureTransfer:'10:00', personnes:'4', malas:'6', numVol:'', numChambre:'201', prixFinal:'20', agencyId:'', statutPaiement:'remboursé', commentaires:'Annulation client', nonAttribuee: false }
+  ];
+  const DEMO_AG = [
+    { id:'AGN001', nom:'Agência Lisboa NH Liberdade', email:'lisboa@agencia.pt', motDePasse:'agn001pass', statut:'actif', methodePaiement:'virement' },
+    { id:'AGN002', nom:'Tour Operator Paris', email:'paris@tour.fr', motDePasse:'agn002pass', statut:'actif', methodePaiement:'carte' },
+    { id:'AGN003', nom:'London Transfers Ltd', email:'london@trans.co.uk', motDePasse:'agn003pass', statut:'inactif', methodePaiement:'virement' },
+    { id:'HOTEL_ADMIN', nom:'Admin ERP Hôtel', email:'nhcollectionliberdade@nh-hotels.com', motDePasse:'', statut:'actif', methodePaiement:'—' }
+  ];
+  const DEMO_PR  = [
+    { de:'NH Collection Lisboa Liberdade', pour:'Lisbon Airport', vehicule:'Sedan', prix:'35', paxMin:'1', paxMax:'3' },
+    { de:'NH Collection Lisboa Liberdade', pour:'Lisbon Airport', vehicule:'Van', prix:'55', paxMin:'4', paxMax:'7' },
+    { de:'Lisbon Airport', pour:'NH Collection Lisboa Liberdade', vehicule:'Sedan', prix:'35', paxMin:'1', paxMax:'3' },
+    { de:'Lisbon Airport', pour:'NH Collection Lisboa Liberdade', vehicule:'Van', prix:'55', paxMin:'4', paxMax:'7' },
+    { de:'NH Collection Lisboa Liberdade', pour:'Gare do Oriente', vehicule:'Sedan', prix:'20', paxMin:'1', paxMax:'8' },
+    { de:'NH Collection Lisboa Liberdade', pour:'Cascais', vehicule:'Van', prix:'55', paxMin:'1', paxMax:'7' }
+  ];
+  const DEMO_LOGS = [
+    { date: new Date().toLocaleString('fr-FR'), action:'CONNEXION_MASTER', utilisateur:'MASTER_ADMIN', details:'{"ip":"192.168.1.1"}' },
+    { date: new Date().toLocaleString('fr-FR'), action:'PERMISSION_CHANGE', utilisateur:'MASTER_ADMIN', details:'{"agency":"AGN003","action":"blocked"}' },
+    { date: new Date().toLocaleString('fr-FR'), action:'SERVICE_TOGGLE', utilisateur:'MASTER_ADMIN', details:'{"service":"notifications_email","actif":true}' },
+    { date: new Date().toLocaleString('fr-FR'), action:'NOUVELLE_RESERVATION', utilisateur:'AGN001', details:'{"id":"NHC-2601-11001"}' },
+    { date: new Date().toLocaleString('fr-FR'), action:'CONNEXION_AGENCE', utilisateur:'AGN001', details:'{"nom":"Agência Lisboa NH Liberdade"}' }
+  ];
+  const DEMO_PERMS = {
+    'AGN001': { loginBloque: false, peutCreer: true, peutModifier: true, peutAnnuler: false, voirPrix: true },
+    'AGN002': { loginBloque: false, peutCreer: true, peutModifier: false, peutAnnuler: false, voirPrix: true },
+    'AGN003': { loginBloque: true,  peutCreer: false, peutModifier: false, peutAnnuler: false, voirPrix: false }
+  };
+  const DEMO_SVCS = DEFAULT_SERVICES.map(s => ({ ...s, actif: !['api_externe', 'mode_lecture'].includes(s.id) }));
+
+  return new Promise(resolve => setTimeout(() => {
+    switch (p.action) {
+      case 'connexionPlanB':
+        if (p.adminId === 'PLANB_ADMIN' && p.motDePasse === 'planb@nhliberdade2026')
+          resolve({ success: true, token: 'master-demo-token', adminNom: 'Master Admin (Démo)' });
+        else resolve({ success: false, error: 'Identifiants incorrects.' });
+        break;
+      case 'getStats': resolve({ success: true, stats: { total: 4, pendentes: 1, confirmadas: 1, canceladas: 1, realizadas: 1 } }); break;
+      case 'creerReservacaoERP': resolve({ success: true, id: 'NHC-DEMO-' + String(Date.now()).slice(-6) }); break;
+      case 'planb_getAll': resolve({ success: true, reservations: DEMO_RES, stats: { total: 4, pendentes: 1, confirmadas: 1, canceladas: 1, realizadas: 1 } }); break;
+      case 'planb_editReserva': resolve({ success: true, modifications: [{ champ: 'statut' }] }); break;
+      case 'planb_deleteReserva': resolve({ success: true }); break;
+      case 'planb_getAgencias': resolve({ success: true, agencias: DEMO_AG }); break;
+      case 'planb_saveAgencia': resolve({ success: true, action: 'updated' }); break;
+      case 'planb_deleteAgencia': resolve({ success: true }); break;
+      case 'planb_getPrices': resolve({ success: true, prices: getDemoPricesStore() }); break;
+      case 'planb_savePrice': {
+        const pr = p.price || {};
+        const store = getDemoPricesStore();
+        const pMin = String(pr.paxMin || '1');
+        const pMax = String(pr.paxMax || '99');
+        if (p.isNew) {
+          DEMO_PRICES_MUTABLE.push({ de: pr.de, pour: pr.pour, vehicule: pr.vehicule || 'Sedan', prix: String(pr.prix), paxMin: pMin, paxMax: pMax });
+        } else {
+          let idx = (p.sheetRow >= 2) ? p.sheetRow - 2 : -1;
+          if (idx < 0 && p.priceRowIndex != null) idx = parseInt(p.priceRowIndex, 10);
+          if (idx >= 0 && DEMO_PRICES_MUTABLE[idx]) {
+            Object.assign(DEMO_PRICES_MUTABLE[idx], { de: pr.de, pour: pr.pour, vehicule: pr.vehicule || 'Sedan', prix: String(pr.prix), paxMin: pMin, paxMax: pMax });
+          }
+        }
+        resolve({ success: true, action: p.isNew ? 'created' : 'updated', paxMin: pMin, paxMax: pMax });
+        break;
+      }
+      case 'planb_deletePrice': {
+        getDemoPricesStore();
+        if (p.sheetRow >= 2) DEMO_PRICES_MUTABLE.splice(p.sheetRow - 2, 1);
+        else {
+          const i = DEMO_PRICES_MUTABLE.findIndex(x => x.de === p.de && x.pour === p.pour);
+          if (i >= 0) DEMO_PRICES_MUTABLE.splice(i, 1);
+        }
+        resolve({ success: true });
+        break;
+      }
+      case 'planb_getPermissions': resolve({ success: true, permissions: DEMO_PERMS }); break;
+      case 'planb_savePermissions': resolve({ success: true }); break;
+      case 'planb_blockLogin': resolve({ success: true }); break;
+      case 'planb_getServices': resolve({ success: true, services: DEMO_SVCS }); break;
+      case 'planb_saveService': resolve({ success: true }); break;
+      case 'planb_getEmailTemplates': resolve({ success: true, templates: [
+        { lang: 'PT', sujet: 'Confirmação do seu transfer — {ID}', messageHtml: '<p>Exmo(a) <strong>{NOM}</strong>,</p><p>O seu transfer foi confirmado para <strong>{DATE}</strong> às <strong>{HEURE}</strong>.</p><p>Trajeto: {DE} → {POUR}<br>Preço: {PRIX}</p>' },
+        { lang: 'EN', sujet: 'Transfer Confirmation — {ID}', messageHtml: '<p>Dear <strong>{NOM}</strong>,</p><p>Your transfer has been confirmed for <strong>{DATE}</strong> at <strong>{HEURE}</strong>.</p><p>Route: {DE} → {POUR}<br>Price: {PRIX}</p>' }
+      ]}); break;
+      case 'planb_saveEmailTemplate': resolve({ success: true }); break;
+      case 'planb_getLogs': resolve({ success: true, logs: DEMO_LOGS }); break;
+      case 'planb_clearLogs': resolve({ success: true }); break;
+      case 'planb_exportBase': resolve({ success: true, exportDate: new Date().toISOString(), totalRes: 4, data: { RESERVATIONS: DEMO_RES, AGENCIES: DEMO_AG, PRICES: DEMO_PR } }); break;
+      case 'planb_importBase': resolve({ success: true, imported: p.rows?.length || 0 }); break;
+      case 'deconnexionPlanB': resolve({ success: true }); break;
+      default: resolve({ success: false, error: 'Action inconnue: ' + p.action });
+    }
+  }, 400));
+}
+
+// ─────────────────────────────────────────────
+// INIT — restaurer session
+// ─────────────────────────────────────────────
+(function () {
+  const tok = readPlanBToken();
+  const nom = readPlanBNom();
+  if (tok && nom) {
+    if (isPlanBIdleExpired()) {
+      clearPlanBSessionStorage();
+    } else {
+      S.token = tok;
+      S.adminNom = nom;
+      try {
+        sessionStorage.setItem(PLANB_TOK_SS, tok);
+        sessionStorage.setItem(PLANB_NOM_SS, nom);
+      } catch (e) {}
+      bumpPlanBActivity();
+      bootApp();
+    }
+  }
+  let _planbActT = 0;
+  function throttledPlanBAct() {
+    const n = Date.now();
+    if (n - _planbActT < 30000) return;
+    _planbActT = n;
+    bumpPlanBActivity();
+  }
+  ['click', 'keydown', 'scroll', 'touchstart', 'mousemove'].forEach(ev => {
+    document.addEventListener(ev, throttledPlanBAct, { passive: true });
+  });
+  window.addEventListener('pageshow', () => { if (S.token) bumpPlanBActivity(); });
+  setInterval(() => {
+    if (S.token && isPlanBIdleExpired()) logoutPlanBIdle();
+  }, 60000);
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+}
+</script>
+</body>
+</html>
